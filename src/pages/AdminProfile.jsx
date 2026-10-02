@@ -363,6 +363,7 @@ const AdminProfile = () => {
                                 pagination={false}
                                 loading={loadingAdmins}
                                 className="admin-team-table"
+                                scroll={{ x: 600 }}
                             />
                         </div>
                     </div>
