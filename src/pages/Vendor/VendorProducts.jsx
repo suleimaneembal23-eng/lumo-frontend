@@ -60,9 +60,11 @@ const VendorProducts = () => {
     };
 
     useEffect(() => {
-        fetchProducts();
-        fetchCatalogs();
-    }, []);
+        if (user && user.token) {
+            fetchProducts();
+            fetchCatalogs();
+        }
+    }, [user]);
 
     const handleUpload = async (file) => {
         const formData = new FormData();

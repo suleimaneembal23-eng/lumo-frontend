@@ -59,7 +59,7 @@ const VendorOrders = () => {
             }
         };
 
-        if (user) {
+        if (user && user.token) {
             fetchOrders();
         }
     }, [user]);

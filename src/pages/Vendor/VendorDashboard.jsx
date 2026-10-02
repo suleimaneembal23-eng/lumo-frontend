@@ -72,7 +72,7 @@ const VendorDashboard = () => {
             }
         };
 
-        if (user) fetchStats();
+        if (user && user.token) fetchStats();
     }, [user]);
 
     if (loading) return <div className="flex h-64 items-center justify-center"><Spin size="large" /></div>;

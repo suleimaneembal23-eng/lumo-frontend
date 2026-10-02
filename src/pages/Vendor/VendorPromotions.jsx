@@ -19,9 +19,11 @@ const VendorPromotions = () => {
     const [isPremium, setIsPremium] = useState(user?.vendorInfo?.subscription?.isActive || false);
 
     useEffect(() => {
-        fetchPromotions();
-        fetchCatalogs();
-    }, []);
+        if (user && user.token) {
+            fetchPromotions();
+            fetchCatalogs();
+        }
+    }, [user]);
 
     const fetchCatalogs = async () => {
         try {
