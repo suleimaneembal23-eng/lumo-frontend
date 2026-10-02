@@ -239,6 +239,7 @@ const VendorOrders = () => {
                     <UnorderedListOutlined className="text-blue-500" /> Itens deste Pedido (Que lhe pertencem)
                 </div>
                 <Table 
+                    scroll={{ x: 800 }} 
                     columns={itemColumns}
                     dataSource={record.items}
                     pagination={false}
@@ -265,6 +266,7 @@ const VendorOrders = () => {
 
             <Card bordered={false} className="shadow-sm rounded-2xl overflow-hidden border border-gray-100">
                 <Table 
+                    scroll={{ x: 800 }} 
                     columns={columns}
                     expandable={{
                         expandedRowRender,

@@ -242,6 +242,7 @@ const VendorPromotions = () => {
 
             <Card bordered={false} className="shadow-sm rounded-2xl overflow-hidden border border-gray-100 p-1 -mx-2 sm:mx-0">
                 <Table
+                    scroll={{ x: 800 }}
                     columns={columns}
                     dataSource={promotions}
                     rowKey="_id"

@@ -104,7 +104,7 @@ const VendorLayout = ({ children }) => {
                     </div>
                 </Header>
 
-                <Content style={{ margin: "24px 16px", padding: 24, minHeight: 280 }}>
+                <Content className="m-2 p-2 sm:m-4 sm:p-4 md:m-6 md:p-6" style={{ minHeight: 280 }}>
                     {children}
                     <Outlet />
                 </Content>

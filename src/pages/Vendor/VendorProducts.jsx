@@ -393,6 +393,7 @@ const VendorProducts = () => {
                     rowKey="_id"
                     loading={loading}
                     pagination={{ pageSize: 8 }}
+                    scroll={{ x: 800 }}
                     className="shadow-sm"
                 />
             </Card>

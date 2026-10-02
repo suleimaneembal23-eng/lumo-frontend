@@ -143,6 +143,7 @@ const VendorDashboard = () => {
                         ),
                         rowExpandable: (record) => record.items && record.items.length > 0,
                     }}
+                    scroll={{ x: 600 }}
                     columns={[
                         { title: 'ID', dataIndex: '_id', render: id => <span className="font-mono text-xs">...{id.slice(-6)}</span> },
                         { title: 'Data', dataIndex: 'createdAt', render: d => new Date(d).toLocaleDateString() },
