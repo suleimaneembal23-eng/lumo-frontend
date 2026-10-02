@@ -334,7 +334,7 @@ const VendorProducts = () => {
 
     return (
         <div className="max-w-6xl mx-auto">
-            {/* Banner para Usuários Grátis */}}
+            {/* Banner para Usuários Grátis */}
             {!isPremium && (
                 <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white mb-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 animate-fadeIn">
                     <div>
