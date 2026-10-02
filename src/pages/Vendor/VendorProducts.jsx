@@ -334,11 +334,11 @@ const VendorProducts = () => {
 
     return (
         <div className="max-w-6xl mx-auto">
-            {/* �x} Banner para Usuários Grátis */}
+            {/* Banner para Usuários Grátis */}}
             {!isPremium && (
                 <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white mb-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 animate-fadeIn">
                     <div>
-                        <h2 className="text-2xl font-bold text-white m-0 mb-2">�x} Desbloqueie o Poder Total!</h2>
+                        <h2 className="text-2xl font-bold text-white m-0 mb-2">⭐ Desbloqueie o Poder Total!</h2>
                         <p className="text-indigo-100 m-0 max-w-xl">
                             Você está no plano Grátis. Upgrade para Premium para ter controle total, 0% de taxas e editar seus produtos livremente.
                         </p>
