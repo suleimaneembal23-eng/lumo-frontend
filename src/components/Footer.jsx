@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 
 const Footer = () => {
     const { settings } = useContext(SettingsContext);
-    const siteName = settings?.siteName || "LumoBissau";
+    const siteName = settings?.siteName || "Lumo";
 
     const handleNewsletter = async (e) => {
         e.preventDefault();
@@ -34,14 +34,14 @@ const Footer = () => {
                         <Link to="/" className="inline-flex items-center gap-2 group">
                             <span className="text-2xl font-black tracking-tight text-white">
                                 {siteName.startsWith("Lumo") ? (
-                                    <>Lumo<span className="text-purple-500">{siteName.slice(4) || "Bissau"}</span></>
+                                    <>Lumo<span className="text-purple-500">.</span></>
                                 ) : (
                                     siteName
                                 )}
                             </span>
                         </Link>
                         <p className="text-sm leading-relaxed text-slate-400">
-                            O melhor shopping e marketplace online da Guiné-Bissau. Qualidade premium, entrega rápida e pagamentos seguros.
+                            O marketplace da nossa comunidade em Portugal. Qualidade selecionada, envio por vendedor e pagamentos seguros.
                         </p>
                         <div className="flex items-center space-x-3 pt-1">
                             <a href="#" className="w-9 h-9 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-purple-400 hover:border-purple-500/40 transition-colors">
@@ -77,6 +77,16 @@ const Footer = () => {
                             <li><Link to="/terms" className="hover:text-purple-400 transition-colors">Termos e Condições</Link></li>
                             <li><Link to="/privacy-policy" className="hover:text-purple-400 transition-colors">Política de Privacidade</Link></li>
                             <li><Link to="/faq" className="hover:text-purple-400 transition-colors">Perguntas Frequentes (FAQ)</Link></li>
+                            <li>
+                                <a
+                                    href="https://www.livroreclamacoes.pt/Inicio/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="hover:text-purple-400 transition-colors"
+                                >
+                                    Livro de Reclamações
+                                </a>
+                            </li>
                         </ul>
                     </div>
 
@@ -86,11 +96,11 @@ const Footer = () => {
                         <ul className="space-y-2.5 text-sm">
                             <li className="flex items-start gap-2.5">
                                 <MapPin size={16} className="mt-0.5 text-purple-400 flex-shrink-0" />
-                                <span className="text-slate-400">{settings?.address || "Bissau, Guiné-Bissau"}</span>
+                                <span className="text-slate-400">{settings?.address || "Lisboa, Portugal"}</span>
                             </li>
                             <li className="flex items-center gap-2.5">
                                 <Phone size={16} className="text-purple-400 flex-shrink-0" />
-                                <span className="text-slate-400">{settings?.contactPhone || "+245 955 000 000"}</span>
+                                <span className="text-slate-400">{settings?.contactPhone || "+351 900 000 000"}</span>
                             </li>
                             <li className="flex items-center gap-2.5">
                                 <Mail size={16} className="text-purple-400 flex-shrink-0" />
@@ -119,7 +129,7 @@ const Footer = () => {
                 <div className="pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-slate-500">
                     <p>&copy; {new Date().getFullYear()} {siteName}. Todos os direitos reservados.</p>
                     <p className="flex items-center gap-1.5">
-                        Construído com <Heart size={13} className="text-red-500 fill-red-500" /> para a Guiné-Bissau
+                        Feito com <Heart size={13} className="text-red-500 fill-red-500" /> para a nossa comunidade em Portugal
                     </p>
                 </div>
             </div>

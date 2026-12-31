@@ -4,7 +4,7 @@ import { SettingsContext } from "../context/SettingsContext";
 
 const PrivacyPolicy = () => {
     const { settings } = useContext(SettingsContext);
-    const siteName = settings?.siteName || "LumoBissau";
+    const siteName = settings?.siteName || "Lumo";
 
     return (
         <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10">

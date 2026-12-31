@@ -36,7 +36,7 @@ const ClientDashboard = () => {
     phone: "",
     addressLine1: "",
     city: "",
-    country: "Guiné-Bissau"
+    country: "Portugal"
   });
 
   const [passwordData, setPasswordData] = useState({
@@ -61,7 +61,7 @@ const ClientDashboard = () => {
           phone: data.phone || "",
           addressLine1: data.address?.line1 || "",
           city: data.address?.city || "",
-          country: data.address?.country || "Guiné-Bissau"
+          country: data.address?.country || "Portugal"
         });
       }
     } catch (err) { console.error("Erro ao buscar perfil:", err); }
@@ -520,7 +520,7 @@ const ClientDashboard = () => {
                     value={profileData.phone}
                     onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-purple-600 outline-none"
-                    placeholder="+245 9XXXXXXX"
+                    placeholder="+351 9XX XXX XXX"
                   />
                 </div>
 
@@ -543,14 +543,14 @@ const ClientDashboard = () => {
                       value={profileData.city}
                       onChange={(e) => setProfileData({ ...profileData, city: e.target.value })}
                       className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-purple-600 outline-none"
-                      placeholder="Bissau"
+                      placeholder="Lisboa"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">País</label>
                     <input
                       type="text"
-                      value="Guiné-Bissau"
+                      value="Portugal"
                       readOnly
                       className="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-500 cursor-not-allowed outline-none"
                     />

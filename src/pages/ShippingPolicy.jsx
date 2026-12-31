@@ -4,7 +4,7 @@ import { SettingsContext } from "../context/SettingsContext";
 
 const ShippingPolicy = () => {
     const { settings } = useContext(SettingsContext);
-    const siteName = settings?.siteName || "LumoBissau";
+    const siteName = settings?.siteName || "Lumo";
 
     return (
         <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
@@ -37,7 +37,7 @@ const ShippingPolicy = () => {
                             2. Zonas de Entrega e Levantamento em Loja
                         </h2>
                         <p>
-                            Entregamos em Bissau e nas principais regiões da Guiné-Bissau. Além disso, disponibilizamos a modalidade de <strong>Levantamento no Estabelecimento</strong> sem qualquer taxa de envio acrescida nas lojas dos vendedores parceiros.
+                            Entregamos em todo o território de <strong>Portugal Continental e Ilhas</strong> (CTT Expresso, InPost, DPD ou entrega direta) . Além disso, muitos vendedores disponibilizam <strong>Levantamento em Mão / Estabelecimento</strong> sem qualquer taxa de envio acrescida.
                         </p>
                     </section>
 

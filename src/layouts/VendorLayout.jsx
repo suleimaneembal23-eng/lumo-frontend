@@ -42,7 +42,7 @@ const VendorLayout = ({ children }) => {
     const navItems = [
         { key: "dashboard", label: "Resumo", icon: <LayoutDashboard size={18} />, path: "/vendor/dashboard" },
         { key: "products", label: "Meus Produtos", icon: <Package size={18} />, path: "/vendor/dashboard/products" },
-        { key: "promotions", label: "Promoções VIP", icon: <Tag size={18} />, path: "/vendor/dashboard/promotions" },
+        { key: "promotions", label: "Promoções", icon: <Tag size={18} />, path: "/vendor/dashboard/promotions" },
         { key: "orders", label: "Meus Pedidos", icon: <ShoppingBag size={18} />, path: "/vendor/dashboard/orders" },
         { key: "profile", label: "Configurações", icon: <Settings size={18} />, path: "/vendor/dashboard/profile" },
     ];

@@ -16,7 +16,7 @@ const Settings = () => {
   const token = localStorage.getItem("adminToken");
 
   const [formData, setFormData] = useState({
-    siteName: "LumoBissau",
+    siteName: "Lumo",
     siteDescription: "",
     address: "",
     contactEmail: "",
@@ -44,7 +44,7 @@ const Settings = () => {
       if (!res.ok) throw new Error("Erro ao carregar definições.");
       const data = await res.json();
       setFormData({
-        siteName: data.siteName || "LumoBissau",
+        siteName: data.siteName || "Lumo",
         siteDescription: data.siteDescription || "",
         address: data.address || "",
         contactEmail: data.contactEmail || "",
@@ -273,7 +273,7 @@ const Settings = () => {
                 <label className="block font-bold text-slate-700 mb-1">Número de Telefone Orange Money</label>
                 <input
                   type="text"
-                  placeholder="+245 955 000 000"
+                  placeholder="+351 900 000 000"
                   value={formData.paymentConfig.orangeMoneyNumber}
                   onChange={(e) => setFormData({
                     ...formData,
@@ -292,7 +292,7 @@ const Settings = () => {
                 <label className="block font-bold text-slate-700 mb-1">IBAN / Número de Conta</label>
                 <input
                   type="text"
-                  placeholder="GW00 0000 0000 0000 0000"
+                  placeholder="PT50 0000 0000 0000 0000 0000 0"
                   value={formData.paymentConfig.iban}
                   onChange={(e) => setFormData({
                     ...formData,

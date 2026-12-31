@@ -74,7 +74,7 @@ const AdminLayout = ({ children }) => {
                         L
                     </div>
                     <div>
-                        <span className="font-black text-sm tracking-tight text-white block">LumoBissau</span>
+                        <span className="font-black text-sm tracking-tight text-white block">Lumo</span>
                         <span className="text-[10px] font-bold text-purple-400 uppercase tracking-widest block -mt-0.5">Admin Central</span>
                     </div>
                 </Link>
@@ -183,7 +183,7 @@ const AdminLayout = ({ children }) => {
 
                         <div className="flex items-center gap-2">
                             <span className="text-xs sm:text-sm font-black text-slate-900 tracking-tight">
-                                LumoBissau <span className="text-purple-600 font-bold">Admin</span>
+                                Lumo <span className="text-purple-600 font-bold">Admin</span>
                             </span>
                         </div>
                     </div>

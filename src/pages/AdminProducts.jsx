@@ -397,10 +397,10 @@ const AdminProducts = () => {
             dataIndex: "price",
             render: (price, record) => (
                 <div>
-                    <Text strong>{Number(price).toLocaleString('fr-FR')} FCFA</Text>
+                    <Text strong>{Number(price).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</Text>
                     {record.originalPrice && (
                         <Text delete type="secondary" style={{ marginLeft: 8, fontSize: 12 }}>
-                            {Number(record.originalPrice).toLocaleString('fr-FR')} FCFA
+                            {Number(record.originalPrice).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
                         </Text>
                     )}
                 </div>
@@ -513,7 +513,7 @@ const AdminProducts = () => {
                             <div className="min-w-0">
                                 <h4 className="font-bold text-slate-900 text-xs sm:text-sm truncate">{p.name}</h4>
                                 <div className="text-sm font-black text-purple-600 mt-0.5">
-                                    {p.price ? Number(p.price).toLocaleString('de-DE') : 0} FCFA
+                                    {p.price ? Number(p.price).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0,00'} €
                                 </div>
                                 <div className="flex items-center gap-2 mt-1">
                                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${p.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
@@ -614,15 +614,11 @@ const AdminProducts = () => {
                         </Form.Item>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Form.Item label="Preço (FCFA)" name="price" rules={[{ required: true, message: "O preço é obrigatório" }]}>
-                                <InputNumber min={0} step={500} style={{ width: "100%" }} className="rounded-xl" addonAfter="FCFA"
-                                  formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                                  parser={v => v.replace(/\./g, '')} />
+                            <Form.Item label="Preço (€)" name="price" rules={[{ required: true, message: "O preço é obrigatório" }]}>
+                                <InputNumber min={0} step={0.5} precision={2} style={{ width: "100%" }} className="rounded-xl" addonAfter="€" />
                             </Form.Item>
                             <Form.Item label="Preço Original (Para Desconto)" name="originalPrice">
-                                <InputNumber min={0} step={500} style={{ width: "100%" }} className="rounded-xl opacity-80" addonAfter="FCFA"
-                                  formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                                  parser={v => v.replace(/\./g, '')} />
+                                <InputNumber min={0} step={0.5} precision={2} style={{ width: "100%" }} className="rounded-xl opacity-80" addonAfter="€" />
                             </Form.Item>
                         </div>
 

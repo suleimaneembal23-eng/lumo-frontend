@@ -105,12 +105,12 @@ const VendorStore = () => {
                             </div>
 
                             <p className="text-xs sm:text-sm text-slate-500 max-w-2xl line-clamp-2">
-                                {vendor.description || `Loja oficial parceira na ${settings?.siteName || 'LumoBissau'}. Produtos autênticos e envio rápido.`}
+                                {vendor.description || `Loja oficial parceira na ${settings?.siteName || 'Lumo'}. Produtos autênticos e envio rápido.`}
                             </p>
 
                             <div className="flex flex-wrap justify-center sm:justify-start gap-3 sm:gap-4 text-xs text-slate-400 mt-3 pt-3 border-t border-slate-100">
                                 <span className="flex items-center gap-1">
-                                    <MapPin size={14} className="text-purple-600" /> {vendor.address || "Guiné-Bissau"}
+                                    <MapPin size={14} className="text-purple-600" /> {vendor.address || "Portugal"}
                                 </span>
                                 <span className="flex items-center gap-1">
                                     <Package size={14} className="text-purple-600" /> {products.length} {products.length === 1 ? 'produto' : 'produtos'}

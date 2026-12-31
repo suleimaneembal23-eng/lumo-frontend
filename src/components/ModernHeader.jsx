@@ -44,7 +44,7 @@ const ModernHeader = () => {
               L
             </div>
             <span className="font-extrabold text-lg sm:text-xl tracking-tight text-slate-900">
-              Lumo<span className="text-purple-600">Bissau</span>
+              Lumo<span className="text-purple-600">.</span>
             </span>
           </div>
 
@@ -198,7 +198,7 @@ const ModernHeader = () => {
             <div className="w-8 h-8 rounded-lg bg-purple-600 text-white flex items-center justify-center font-bold text-sm">
               L
             </div>
-            <span className="font-bold text-slate-900 text-base">LumoBissau</span>
+            <span className="font-bold text-slate-900 text-base">Lumo</span>
           </div>
           <button
             onClick={closeMenu}

@@ -170,7 +170,7 @@ const MyProfile = () => {
               <Phone className="absolute left-3.5 top-3.5 text-slate-400" size={16} />
               <input
                 type="text"
-                placeholder="+245 955 000 000"
+                placeholder="+351 900 000 000"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white transition-all"

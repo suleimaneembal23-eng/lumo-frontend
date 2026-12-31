@@ -81,7 +81,7 @@ const Login = () => {
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 mx-auto flex items-center justify-center font-black text-xl mb-3 shadow-md">
             L
           </div>
-          <h2 className="text-2xl font-black">Bem-vindo à LumoBissau</h2>
+          <h2 className="text-2xl font-black">Bem-vindo à Lumo</h2>
           <p className="text-purple-200 text-xs sm:text-sm mt-1">Inicie sessão para continuar</p>
         </div>
 
@@ -94,7 +94,7 @@ const Login = () => {
                   <div>
                     <h3 className="text-sm font-bold">Conta Bloqueada</h3>
                     <p className="text-xs text-rose-700 mt-1 leading-relaxed">
-                      Sua conta foi suspensa temporariamente. Por favor contacte o suporte LumoBissau para desbloqueio.
+                      Sua conta foi suspensa temporariamente. Por favor contacte o suporte Lumo para desbloqueio.
                     </p>
                   </div>
                 </div>

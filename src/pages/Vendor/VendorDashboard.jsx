@@ -103,11 +103,11 @@ const VendorDashboard = () => {
                     </div>
                     <div>
                         <div className="text-2xl sm:text-3xl font-black tracking-tight">
-                            {Math.round(stats.totalSales).toLocaleString('de-DE')}
-                            <span className="text-xs font-bold ml-1.5 opacity-90">FCFA</span>
+                            {Number(stats.totalSales).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            <span className="text-xs font-bold ml-1.5 opacity-90">€</span>
                         </div>
                         <span className="inline-block mt-2 px-2.5 py-1 bg-white/20 rounded-xl text-[11px] font-semibold text-emerald-100">
-                            {user?.vendorInfo?.subscription?.isActive ? "Assinatura Ativa (0% taxa)" : "Taxa Padrão de Marketplace"}
+                            Conta Parceiro Grátis (0 € mensalidade)
                         </span>
                     </div>
                 </div>

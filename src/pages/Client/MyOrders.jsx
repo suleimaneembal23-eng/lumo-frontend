@@ -276,7 +276,7 @@ const MyOrders = () => {
                   {selectedOrder.shippingAddress?.line1}
                   {selectedOrder.shippingAddress?.line2 && `, ${selectedOrder.shippingAddress.line2}`}
                   <br />
-                  {selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.country || "Guiné-Bissau"}
+                  {selectedOrder.shippingAddress?.city}, {selectedOrder.shippingAddress?.country || "Portugal"}
                 </p>
                 <div className="pt-2 border-t border-slate-200/60 flex justify-between text-xs text-slate-500">
                   <span>Método de envio:</span>
@@ -314,9 +314,9 @@ const MyOrders = () => {
                     <div className="p-3 bg-white rounded-xl border border-amber-200 text-xs">
                       <span className="text-slate-500">Número Orange Money:</span>
                       <div className="flex items-center justify-between font-mono font-black text-amber-600 text-sm mt-0.5">
-                        <span>{settings?.paymentConfig?.orangeMoneyNumber || "+245 955 000 000"}</span>
+                        <span>{settings?.paymentConfig?.orangeMoneyNumber || "+351 900 000 000"}</span>
                         <button
-                          onClick={() => copyText(settings?.paymentConfig?.orangeMoneyNumber || "+245 955 000 000")}
+                          onClick={() => copyText(settings?.paymentConfig?.orangeMoneyNumber || "+351 900 000 000")}
                           className="p-1 hover:bg-slate-100 rounded text-slate-500"
                         >
                           <Copy size={14} />
@@ -329,9 +329,9 @@ const MyOrders = () => {
                     <div className="p-3 bg-white rounded-xl border border-amber-200 text-xs">
                       <span className="text-slate-500">IBAN / Conta Bancária:</span>
                       <div className="flex items-center justify-between font-mono font-bold text-slate-800 text-xs mt-0.5">
-                        <span className="truncate">{settings?.paymentConfig?.iban || "GW00 0000 0000 0000 0000"}</span>
+                        <span className="truncate">{settings?.paymentConfig?.iban || "PT50 0000 0000 0000 0000 0000 0"}</span>
                         <button
-                          onClick={() => copyText(settings?.paymentConfig?.iban || "GW00 0000 0000 0000 0000")}
+                          onClick={() => copyText(settings?.paymentConfig?.iban || "PT50 0000 0000 0000 0000 0000 0")}
                           className="p-1 hover:bg-slate-100 rounded text-slate-500 flex-shrink-0"
                         >
                           <Copy size={14} />
@@ -343,7 +343,7 @@ const MyOrders = () => {
                   <button
                     onClick={() => {
                       const msg = `Olá! Quero enviar o comprovativo do meu pedido #${selectedOrder._id.slice(-6).toUpperCase()}. O valor é ${formatPrice(selectedOrder.totalPrice)}.`;
-                      const whatsappNumber = settings?.contactPhone?.replace(/\D/g, '') || "245955000000";
+                      const whatsappNumber = settings?.contactPhone?.replace(/\D/g, '') || "351900000000";
                       window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
                     }}
                     className="w-full py-3 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 transition-all text-xs sm:text-sm"

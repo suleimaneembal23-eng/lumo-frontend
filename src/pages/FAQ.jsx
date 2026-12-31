@@ -9,15 +9,15 @@ const FAQ = () => {
     const faqs = [
         {
             q: "Os produtos são de boa qualidade e originais?",
-            a: "Sim! A LumoBissau é um marketplace de excelência. Selecionamos rigorosamente os nossos fornecedores e vendedores parceiros para garantir tecidos de alta qualidade, acabamentos duradouros e camisas oficiais autênticas."
+            a: "Sim! A Lumo é um marketplace de excelência. Selecionamos rigorosamente os nossos fornecedores e vendedores parceiros para garantir tecidos de alta qualidade, acabamentos duradouros e camisas oficiais autênticas."
         },
         {
             q: "Quais são as formas de pagamento aceites?",
-            a: "Aceitamos os principais métodos utilizados na Guiné-Bissau: Orange Money Bissau, Transferência Bancária direta e Cartões de Crédito/Débito internacionais via gateway seguro."
+            a: "Em Portugal aceitamos Cartão de Crédito/Débito, MB WAY e Multibanco (via Stripe), além de Transferência Bancária (IBAN). Também suportamos pagamento por referência e carteira digital."
         },
         {
-            q: "Como envio o comprovativo de Orange Money ou Transferência?",
-            a: "Após concluir a encomenda, receberá o número para transferência e um botão direto para enviar o comprovativo no WhatsApp oficial. A validação é rápida e o pedido é despachado de imediato."
+            q: "Como funciona a confirmação de pagamento?",
+            a: "Pagamentos por Cartão / MB WAY via Stripe são confirmados automaticamente na hora. Se optar por Transferência Bancária (IBAN) ou Orange Money, pode enviar o comprovativo pelo botão direto de WhatsApp após a compra."
         },
         {
             q: "Quanto tempo demora a entrega?",
@@ -50,7 +50,7 @@ const FAQ = () => {
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Perguntas Frequentes</h1>
                 <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-                    Tudo o que precisa de saber sobre compras, pagamentos e entregas na LumoBissau
+                    Tudo o que precisa de saber sobre compras, pagamentos e entregas na Lumo
                 </p>
             </div>
 
@@ -98,8 +98,8 @@ const FAQ = () => {
                 <div className="pt-2">
                     <button
                         onClick={() => {
-                            const whatsappNumber = settings?.contactPhone?.replace(/\D/g, '') || "245955000000";
-                            window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Olá! Gostaria de esclarecer uma dúvida sobre a LumoBissau.")}`, '_blank');
+                            const whatsappNumber = settings?.contactPhone?.replace(/\D/g, '') || "351900000000";
+                            window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Olá! Gostaria de esclarecer uma dúvida sobre a Lumo.")}`, '_blank');
                         }}
                         className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold rounded-2xl shadow-lg shadow-emerald-500/25 transition-all text-xs sm:text-sm"
                     >

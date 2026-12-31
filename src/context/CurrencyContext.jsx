@@ -2,21 +2,30 @@ import { createContext, useState, useContext } from "react";
 
 export const CurrencyContext = createContext();
 
+const EUR_TO_XOF = 655.957;
+
 export const CurrencyProvider = ({ children }) => {
-  const [currency, setCurrency] = useState("XOF");
+  const [currency, setCurrency] = useState("EUR");
 
   const currencies = [
+    { code: "EUR", symbol: "€", name: "Euro (Portugal)" },
     { code: "XOF", symbol: "FCFA", name: "Franco CFA" }
   ];
 
-  // Formatar Preço � FCFA não tem cêntimos
-  // Formato: 43.500 FCFA / 90.000 FCFA (ponto como separador de milhar)
+  // Formata preço na moeda selecionada (base em EUR)
   const formatPrice = (value) => {
-    if (value === undefined || value === null) return "";
+    if (value === undefined || value === null || isNaN(Number(value))) return "";
 
-    const rounded = Math.round(Number(value));
-    const formatted = rounded.toLocaleString('de-DE'); // usa ponto: 43.500
-    return `${formatted} FCFA`;
+    const num = Number(value);
+    if (currency === "XOF") {
+      const converted = Math.round(num * EUR_TO_XOF);
+      return `${converted.toLocaleString("de-DE")} FCFA`;
+    }
+
+    return `${num.toLocaleString("pt-PT", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })} €`;
   };
 
   return (

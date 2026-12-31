@@ -176,15 +176,15 @@ const Home = () => {
             <div className="relative py-8 px-5 sm:py-14 sm:px-10 md:px-14 flex flex-col justify-center max-w-2xl">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-yellow-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-full mb-3 sm:mb-4 w-fit shadow-xs">
                     <Sparkles size={12} />
-                    {mainPromoForBanner?.title ? "Destaque Especial" : "Moda & Streetwear Bissau"}
+                    {mainPromoForBanner?.title ? "Destaque Especial" : "Moda & Marketplace em Portugal"}
                 </span>
 
                 <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold text-white mb-2 sm:mb-4 leading-tight tracking-tight">
-                    {mainPromoForBanner?.description || settings?.bannerTitle || "A Tua Loja de Moda em Bissau"}
+                    {mainPromoForBanner?.description || settings?.bannerTitle || "O Teu Marketplace de Moda & Estilo"}
                 </h1>
 
                 <p className="text-xs sm:text-base text-slate-300 mb-6 leading-relaxed line-clamp-2 sm:line-clamp-none max-w-lg">
-                    {settings?.bannerSubtitle || "Camisas de equipas, calções, mochilas, gadgets e muito mais. Produtos selecionados com entrega direta em Bissau."}
+                    {settings?.bannerSubtitle || "Camisas, streetwear, tecnologia, acessórios e muito mais de vendedores parceiros em Portugal."}
                 </p>
 
                 <div className="flex items-center gap-3">
@@ -211,8 +211,8 @@ const Home = () => {
             {[
                 { icon: <Flame className="text-rose-500 shrink-0" size={20} />, title: "Qualidade Premium", desc: "100% Garantida" },
                 { icon: <RefreshCw className="text-emerald-500 shrink-0" size={20} />, title: "Troca Fácil", desc: "Até 14 dias" },
-                { icon: <Truck className="text-indigo-500 shrink-0" size={20} />, title: "Entrega em Bissau", desc: "Rápido e seguro" },
-                { icon: <Shield className="text-amber-500 shrink-0" size={20} />, title: "Compra Segura", desc: "Dinheiro ou Cartão" },
+                { icon: <Truck className="text-indigo-500 shrink-0" size={20} />, title: "Entrega em Portugal", desc: "Rápido e seguro" },
+                { icon: <Shield className="text-amber-500 shrink-0" size={20} />, title: "Compra Segura", desc: "MB WAY, Cartão ou IBAN" },
             ].map((item, idx) => (
                 <div key={idx} className="bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-100 shadow-xs flex items-center gap-2.5 sm:gap-3">
                     <div className="bg-slate-50 p-2 sm:p-2.5 rounded-xl">{item.icon}</div>

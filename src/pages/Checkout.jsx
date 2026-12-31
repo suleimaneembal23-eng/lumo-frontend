@@ -22,7 +22,7 @@ const Checkout = () => {
   const [loading, setLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(1);
   const [deliveryPreferences, setDeliveryPreferences] = useState({});
-  const [paymentMethod, setPaymentMethod] = useState("transfer");
+  const [paymentMethod, setPaymentMethod] = useState("credit_card");
   const [successOrderId, setSuccessOrderId] = useState(null);
   const [copied, setCopied] = useState(false);
 
@@ -30,7 +30,7 @@ const Checkout = () => {
     line1: "",
     city: "", 
     postalCode: "",
-    country: "Guiné-Bissau",
+    country: "Portugal",
     phone: ""
   });
 
@@ -74,7 +74,7 @@ const Checkout = () => {
               ...prev,
               line1: data.address.line1 || "",
               city: data.address.city || "",
-              country: data.address.country || "Guiné-Bissau",
+              country: data.address.country || "Portugal",
               postalCode: data.address.postalCode || "",
             }));
           }
@@ -172,7 +172,7 @@ const Checkout = () => {
         })),
         shippingAddress: {
           line1: formData.line1 || "Levantamento em Loja",
-          city: formData.city || "Bissau",
+          city: formData.city || "Lisboa",
           country: formData.country,
           postalCode: formData.postalCode || "1000",
           phone: formData.phone
@@ -238,7 +238,7 @@ const Checkout = () => {
               Pedido Confirmado! 🎉
             </h2>
             <p className="text-slate-500 text-xs sm:text-sm mb-6">
-              A sua encomenda foi registada com sucesso na LumoBissau.
+              A sua encomenda foi registada com sucesso na Lumo.
             </p>
             
             <div className="bg-slate-50 rounded-2xl p-4 sm:p-6 mb-6 border border-slate-200">
@@ -348,7 +348,7 @@ const Checkout = () => {
                           value={formData.city}
                           onChange={handleInputChange}
                           className="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-purple-600 outline-none"
-                          placeholder="Bissau"
+                          placeholder="Lisboa, Porto, Amadora..."
                         />
                       </div>
                       <div>
@@ -361,19 +361,38 @@ const Checkout = () => {
                           value={formData.phone}
                           onChange={handleInputChange}
                           className="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-purple-600 outline-none"
-                          placeholder="+245 9XXXXXXX"
+                          placeholder="+351 9XX XXX XXX"
                         />
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">País</label>
-                      <input
-                        type="text"
-                        value="Guiné-Bissau"
-                        readOnly
-                        className="w-full px-3.5 py-3 bg-slate-100 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-500 outline-none cursor-not-allowed"
-                      />
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">
+                          Código Postal
+                        </label>
+                        <input
+                          type="text"
+                          name="postalCode"
+                          value={formData.postalCode}
+                          onChange={handleInputChange}
+                          className="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-purple-600 outline-none"
+                          placeholder="1000-001"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">País</label>
+                        <select
+                          name="country"
+                          value={formData.country}
+                          onChange={handleInputChange}
+                          className="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-purple-600 outline-none"
+                        >
+                          <option value="Portugal">Portugal</option>
+                          <option value="Guiné-Bissau">Guiné-Bissau</option>
+                          <option value="Outro (UE)">Outro (União Europeia)</option>
+                        </select>
+                      </div>
                     </div>
 
                     <button
@@ -488,22 +507,35 @@ const Checkout = () => {
                     Método de Pagamento
                   </h2>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button
+                      onClick={() => setPaymentMethod('credit_card')}
+                      className={`p-3.5 rounded-xl border-2 flex flex-col items-center gap-1.5 font-bold text-xs transition-all relative ${
+                        paymentMethod === 'credit_card'
+                          ? 'border-purple-600 bg-purple-50 text-purple-700'
+                          : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">Automático</span>
+                      <CreditCard size={22} />
+                      <span>Cartão / MB WAY</span>
+                    </button>
+
                     <button
                       onClick={() => setPaymentMethod('transfer')}
-                      className={`p-3.5 rounded-xl border-2 flex flex-col items-center gap-1.5 font-bold text-xs transition-all ${
+                      className={`p-3.5 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 font-bold text-xs transition-all ${
                         paymentMethod === 'transfer'
                           ? 'border-purple-600 bg-purple-50 text-purple-700'
                           : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                       }`}
                     >
-                      <Building2 size={24} />
-                      Transferência
+                      <Building2 size={22} />
+                      <span>Transferência IBAN</span>
                     </button>
 
                     <button
                       onClick={() => setPaymentMethod('orange_money')}
-                      className={`p-3.5 rounded-xl border-2 flex flex-col items-center gap-1.5 font-bold text-xs transition-all ${
+                      className={`p-3.5 rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 font-bold text-xs transition-all ${
                         paymentMethod === 'orange_money'
                           ? 'border-amber-500 bg-amber-50 text-amber-700'
                           : 'border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -512,19 +544,7 @@ const Checkout = () => {
                       <div className="w-6 h-6 rounded-full bg-amber-500 text-white font-black text-[10px] flex items-center justify-center">
                         OM
                       </div>
-                      Orange Money
-                    </button>
-
-                    <button
-                      onClick={() => setPaymentMethod('credit_card')}
-                      className={`p-3.5 rounded-xl border-2 flex flex-col items-center gap-1.5 font-bold text-xs transition-all ${
-                        paymentMethod === 'credit_card'
-                          ? 'border-purple-600 bg-purple-50 text-purple-700'
-                          : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      <CreditCard size={24} />
-                      Cartão de Crédito
+                      <span>Orange Money</span>
                     </button>
                   </div>
 
@@ -554,7 +574,7 @@ const Checkout = () => {
                             Envia o valor total de <strong>{formatPrice(total)}</strong> para o número:
                           </p>
                           <div className="bg-white p-3 rounded-xl border border-amber-200 font-mono text-lg font-black text-center text-amber-700 shadow-2xs">
-                            {settings?.paymentConfig?.orangeMoneyNumber || "+245 95XXXXXXX"}
+                            {settings?.paymentConfig?.orangeMoneyNumber || "+351 9XX XXX XXX"}
                           </div>
                         </div>
                       )}
@@ -566,7 +586,7 @@ const Checkout = () => {
                             Transfere <strong>{formatPrice(total)}</strong> para o seguinte IBAN:
                           </p>
                           <div className="bg-white p-3 rounded-xl border border-purple-200 font-mono text-sm sm:text-base font-black text-center text-purple-900 shadow-2xs truncate">
-                            {settings?.paymentConfig?.iban || "GW64 0000 0000 0000 0000 00"}
+                            {settings?.paymentConfig?.iban || "PT50 0000 0000 0000 0000 0000 0"}
                           </div>
                         </div>
                       )}

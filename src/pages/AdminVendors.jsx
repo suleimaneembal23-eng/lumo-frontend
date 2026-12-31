@@ -102,7 +102,7 @@ const AdminVendors = () => {
                         Lojas Parceiras & Vendedores
                     </h1>
                     <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                        Gerencie os parceiros oficiais do marketplace da LumoBissau
+                        Gerencie os parceiros oficiais do marketplace da Lumo
                     </p>
                 </div>
                 <button
@@ -263,7 +263,7 @@ const AdminVendors = () => {
                                     <label className="block font-bold text-slate-700 mb-1">Telefone / WhatsApp</label>
                                     <input
                                         type="text"
-                                        placeholder="+245 955 000 000"
+                                        placeholder="+351 900 000 000"
                                         value={formData.phone}
                                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                         className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500"

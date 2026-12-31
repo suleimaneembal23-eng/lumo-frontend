@@ -50,7 +50,7 @@ const OrderTracking = () => {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const siteName = settings?.siteName || 'LumoBissau';
+  const siteName = settings?.siteName || 'Lumo';
 
   const getStatusStep = (status) => {
     switch (status) {
@@ -87,8 +87,8 @@ const OrderTracking = () => {
   const packages = trackingData?.shopOrders && trackingData.shopOrders.length > 0 
     ? trackingData.shopOrders 
     : (trackingData ? [{
-        shopName: "LumoBissau Central",
-        originCity: "Bissau",
+        shopName: "Lumo Central",
+        originCity: "Lisboa",
         estimatedDelivery: "3 a 5 dias úteis",
         trackingCode: `TRK-${trackingData._id?.slice(-6).toUpperCase()}`,
         status: trackingData.status || "pending",
@@ -198,7 +198,7 @@ const OrderTracking = () => {
               const statusInfo = getStatusBadge(pkg.status);
               const currentStep = getStatusStep(pkg.status);
               const isCancelled = pkg.status === 'cancelled';
-              const vendorCity = pkg.originCity || (pkg.shopId?.vendorInfo?.pickupAddress?.city) || "Bissau";
+              const vendorCity = pkg.originCity || (pkg.shopId?.vendorInfo?.pickupAddress?.city) || "Lisboa";
               const deliveryEstimate = pkg.estimatedDelivery || (pkg.shopId?.vendorInfo?.shippingSettings?.deliveryTime) || "3 a 5 dias úteis";
               const storeName = pkg.shopName || (pkg.shopId?.vendorInfo?.storeName) || "Loja Parceira";
 
@@ -341,7 +341,7 @@ const OrderTracking = () => {
               <button
                 onClick={() => {
                   const msg = `Olá! Gostaria de falar sobre o rastreio do meu pedido #${trackingData._id.slice(-6).toUpperCase()}.`;
-                  const whatsappNumber = settings?.contactPhone?.replace(/\D/g, '') || "245955000000";
+                  const whatsappNumber = settings?.contactPhone?.replace(/\D/g, '') || "351900000000";
                   window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
                 }}
                 className="w-full py-3.5 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 transition-all text-xs sm:text-sm"

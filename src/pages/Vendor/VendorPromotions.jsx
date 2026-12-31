@@ -209,32 +209,15 @@ const VendorPromotions = () => {
         }
     ];
 
-    if (!isPremium) {
-        return (
-            <div className="max-w-4xl mx-auto py-12 px-6 text-center">
-                <div className="bg-gradient-to-br from-indigo-900 via-purple-900 to-indigo-900 p-12 rounded-3xl shadow-2xl text-white">
-                    <PercentageOutlined className="text-6xl text-yellow-400 mb-6 drop-shadow-lg" />
-                    <h1 className="text-4xl font-extrabold mb-4">Motor de Promoções Exclusivo</h1>
-                    <p className="text-xl text-gray-200 mb-8 max-w-2xl mx-auto">
-                        A funcionalidade de criação livre de promoções, cupões de desconto e campanhas "Flash Sale" é reservada para <strong>Vendedores Premium</strong>.
-                    </p>
-                    <Button type="primary" size="large" className="bg-gradient-to-r from-yellow-400 to-yellow-500 border-none text-black font-bold h-12 px-8 rounded-full shadow-lg hover:scale-105 transition-transform">
-                        Fazer Upgrade para Premium
-                    </Button>
-                </div>
-            </div>
-        );
-    }
-
     return (
         <div className="max-w-6xl mx-auto pb-12">
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-3xl font-bold m-0 flex items-center gap-3 text-gray-900">
-                        <PercentageOutlined className="text-purple-600" /> Gestão de Promoções Premium
+                        <PercentageOutlined className="text-purple-600" /> Gestão de Promoções
                     </h1>
                     <p className="text-gray-500 m-0 mt-2 text-base">
-                        Crie campanhas, cupões e oferas "Flash" de forma autónoma.
+                        Crie campanhas, cupões e ofertas "Flash" de forma autónoma.
                     </p>
                 </div>
                 <Button type="primary" icon={<PlusOutlined />} size="large" className="bg-purple-600 rounded-full font-bold shadow-md hover:bg-purple-700" onClick={() => handleOpenModal()}>

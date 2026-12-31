@@ -26,7 +26,7 @@ const VendorSettings = () => {
         pickupLine1: '',
         pickupCity: '',
         pickupPostalCode: '',
-        pickupCountry: 'Guiné-Bissau'
+        pickupCountry: 'Portugal'
     });
 
     useEffect(() => {
@@ -42,7 +42,7 @@ const VendorSettings = () => {
                 pickupLine1:           user.vendorInfo.pickupAddress?.line1 || '',
                 pickupCity:            user.vendorInfo.pickupAddress?.city || '',
                 pickupPostalCode:      user.vendorInfo.pickupAddress?.postalCode || '',
-                pickupCountry:         user.vendorInfo.pickupAddress?.country || 'Guiné-Bissau',
+                pickupCountry:         user.vendorInfo.pickupAddress?.country || 'Portugal',
             });
             setLogoUrl(user.vendorInfo.logo || '');
             setBannerUrl(user.vendorInfo.banner || '');
@@ -234,7 +234,7 @@ const VendorSettings = () => {
                         <label className="block font-bold text-slate-700 mb-1">Descrição / Apresentação</label>
                         <textarea
                             rows={3}
-                            placeholder="Descreva a sua loja para os clientes da LumoBissau..."
+                            placeholder="Descreva a sua loja para os clientes da Lumo..."
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                             className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
@@ -284,7 +284,7 @@ const VendorSettings = () => {
                     {allowsDelivery && (
                         <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label className="block font-bold text-slate-700 mb-1">Taxa Fixa de Envio (FCFA)</label>
+                                <label className="block font-bold text-slate-700 mb-1">Taxa Fixa de Envio (€)</label>
                                 <input
                                     type="number"
                                     min="0"
@@ -328,7 +328,7 @@ const VendorSettings = () => {
                                     <label className="block font-medium text-slate-600 mb-1">Cidade</label>
                                     <input
                                         type="text"
-                                        placeholder="Ex: Bissau"
+                                        placeholder="Ex: Lisboa / Porto"
                                         value={formData.pickupCity}
                                         onChange={(e) => setFormData({ ...formData, pickupCity: e.target.value })}
                                         className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"

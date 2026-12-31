@@ -3,7 +3,6 @@ import { Table, Button, Modal, Form, Input, InputNumber, Select, Upload, message
 import { PlusOutlined, UploadOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined, SkinOutlined } from '@ant-design/icons';
 import { AuthContext } from '../../context/Authcontext';
 import { TOP_CATEGORIES, STANDARD_SIZES } from '../../constants/products';
-import VendorSubscriptionModal from '../../components/VendorSubscriptionModal';
 
 
 const { Option } = Select;
@@ -15,10 +14,6 @@ const VendorProducts = () => {
     const [loading, setLoading] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
     
-    // Estados do Modal de Assinatura
-    const [isSubModalVisible, setIsSubModalVisible] = useState(false);
-    const [selectedPlan, setSelectedPlan] = useState('monthly');
-
     const [editingProduct, setEditingProduct] = useState(null);
     const [imgUrl, setImgUrl] = useState("");
     const [galleryList, setGalleryList] = useState([]); // Future implementation
@@ -26,8 +21,8 @@ const VendorProducts = () => {
     const [form] = Form.useForm();
     const [catalogs, setCatalogs] = useState([]);
 
-    // Lógica de Assinatura
-    const isPremium = user?.vendorInfo?.subscription?.isActive; // True se for pagante
+    // Todos os vendedores têm acesso gratuito e livre ao catálogo
+    const isPremium = true;
 
     const fetchProducts = async () => {
 
@@ -211,17 +206,12 @@ const VendorProducts = () => {
 
                 return (
                     <div className="text-center">
-                        <div className="font-bold text-blue-600 text-lg">{price.toLocaleString('fr-FR')} FCFA</div>
+                        <div className="font-bold text-blue-600 text-lg">{Number(price).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
                         {record.originalPrice > price && (
-                            <div className="text-xs text-gray-400 line-through">{record.originalPrice.toLocaleString('fr-FR')} FCFA</div>
-                        )}
-                        {!isPremium && (
-                            <div className="text-xs text-red-500 mt-1" title="Comissão 10% + 500 FCFA">
-                                Taxa: {Math.round((price * 0.10) + 500).toLocaleString('fr-FR')} FCFA
-                            </div>
+                            <div className="text-xs text-gray-400 line-through">{Number(record.originalPrice).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</div>
                         )}
                         <div className="text-xs text-green-600 font-semibold mt-1">
-                            💰 Receita: {revenue.toLocaleString('fr-FR')} FCFA
+                            💰 Receita: {Number(revenue).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
                         </div>
                     </div>
                 );
@@ -318,74 +308,23 @@ const VendorProducts = () => {
         }
     ];
 
-    // Ao assinar com sucesso, atualizar estado local para esconder banner na hora
-    const handleSubscriptionSuccess = (newSubscriptionData) => {
-        setIsSubModalVisible(false);
-        const updatedUser = {
-            ...user,
-            vendorInfo: {
-                ...user.vendorInfo,
-                subscription: newSubscriptionData
-            }
-        };
-        setUser(updatedUser);
-        message.success("O seu dashboard Premium foi desbloqueado!");
-    };
-
     return (
         <div className="max-w-6xl mx-auto">
-            {/* Banner para Usuários Grátis */}
-            {!isPremium && (
-                <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white mb-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 animate-fadeIn">
-                    <div>
-                        <h2 className="text-2xl font-bold text-white m-0 mb-2">⭐ Desbloqueie o Poder Total!</h2>
-                        <p className="text-indigo-100 m-0 max-w-xl">
-                            Você está no plano Grátis. Upgrade para Premium para ter controle total, 0% de taxas e editar seus produtos livremente.
-                        </p>
-                        <div className="flex gap-4 mt-4">
-                            <div className="bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm border border-white/20">
-                                <span className="block text-xs text-indigo-200 uppercase">Vagas Restantes</span>
-                                <span className="text-xl font-bold">📦 {Math.max(0, 5 - products.length)}/5</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="flex flex-col gap-3 min-w-[200px]">
-                        <Button 
-                            size="large" 
-                            className="bg-white text-indigo-600 font-bold border-none h-12 hover:bg-indigo-50 shadow-lg"
-                            onClick={() => { setSelectedPlan('monthly'); setIsSubModalVisible(true); }}
-                        >
-                            Assinar Mensal (26.250 FCFA)
-                        </Button>
-                        <Button 
-                            size="large" 
-                            ghost 
-                            className="text-white border-white/40 hover:border-white hover:text-white"
-                            onClick={() => { setSelectedPlan('semiannual'); setIsSubModalVisible(true); }}
-                        >
-                            Semestral (6 meses) (98.400 FCFA)
-                        </Button>
-                    </div>
-                </div>
-            )}
-
             <div className="flex justify-between items-center mb-8">
                 <div>
                     <h1 className="text-2xl font-bold m-0">Meus Produtos</h1>
                     <p className="text-gray-500 m-0">
-                        {isPremium ? "Gerencie seu catálogo de ofertas." : "Seus produtos são gerenciados pela nossa equipe."}
+                        Gerencie o seu catálogo de ofertas gratuitamente.
                     </p>
                 </div>
-                {isPremium && (
-                    <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => {
-                        setEditingProduct(null);
-                        form.resetFields();
-                        setImgUrl("");
-                        setIsModalVisible(true);
-                    }} className="bg-blue-600 h-10 px-6 rounded-lg">
-                        Adicionar Produto
-                    </Button>
-                )}
+                <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => {
+                    setEditingProduct(null);
+                    form.resetFields();
+                    setImgUrl("");
+                    setIsModalVisible(true);
+                }} className="bg-blue-600 h-10 px-6 rounded-lg">
+                    Adicionar Produto
+                </Button>
             </div>
 
             {/* Mobile Cards for Vendors */}
@@ -402,7 +341,7 @@ const VendorProducts = () => {
                             <h4 className="font-bold text-slate-900 text-xs sm:text-sm truncate">{p.name}</h4>
                             <div className="flex items-center gap-2 mt-0.5">
                                 <span className="font-black text-indigo-600 text-xs sm:text-sm">
-                                    {p.price ? Number(p.price).toLocaleString('de-DE') : 0} FCFA
+                                    {p.price ? Number(p.price).toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0,00'} €
                                 </span>
                                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${p.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
                                     {p.inStock ? 'Em Stock' : 'Pausado'}
@@ -415,7 +354,7 @@ const VendorProducts = () => {
                         {isPremium && (
                             <div className="flex flex-col gap-1.5 flex-shrink-0">
                                 <button
-                                    onClick={() => handleEdit(p)}
+                                    onClick={() => openEditModal(p)}
                                     className="p-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 rounded-xl transition-all"
                                 >
                                     <EditOutlined />
@@ -501,32 +440,28 @@ const VendorProducts = () => {
                                     <Row gutter={16}>
                                         <Col span={12}>
                                             <div className="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100">
-                                                <Form.Item label="Preço Final (FCFA)" name="price" rules={[{ required: true, message: 'Defina o preço' }]} className="mb-0">
+                                                <Form.Item label="Preço Final (€)" name="price" rules={[{ required: true, message: 'Defina o preço' }]} className="mb-0">
                                                     <InputNumber
-                                                      min={0} step={500}
+                                                      min={0} step={0.5} precision={2}
                                                       style={{ width: '100%' }}
-                                                      addonAfter="FCFA" size="large"
+                                                      addonAfter="€" size="large"
                                                       className="font-bold text-blue-600"
-                                                      formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                                                      parser={v => v.replace(/\./g, '')}
                                                     />
                                                 </Form.Item>
-                                                <p className="text-xs text-gray-500 mt-2">Valor que o cliente pagará. Mínimo: 25 FCFA.</p>
+                                                <p className="text-xs text-gray-500 mt-2">Valor que o cliente pagará. Mínimo: 1,00 €.</p>
                                             </div>
                                         </Col>
                                         <Col span={12}>
                                             <div className="bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100">
-                                                <Form.Item label="Preço Original (FCFA)" name="originalPrice" className="mb-0">
+                                                <Form.Item label="Preço Original (€)" name="originalPrice" className="mb-0">
                                                     <InputNumber
-                                                      min={0} step={500}
+                                                      min={0} step={0.5} precision={2}
                                                       style={{ width: '100%' }}
-                                                      addonAfter="FCFA" size="large"
+                                                      addonAfter="€" size="large"
                                                       className="text-gray-500"
-                                                      formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                                                      parser={v => v.replace(/\./g, '')}
                                                     />
                                                 </Form.Item>
-                                                <p className="text-xs text-gray-500 mt-2">Preencha para mostrar "De 8.000 por 5.000 FCFA".</p>
+                                                <p className="text-xs text-gray-500 mt-2">Preencha para mostrar "De 39,90 € por 29,90 €".</p>
                                             </div>
                                         </Col>
                                     </Row>
@@ -651,15 +586,6 @@ const VendorProducts = () => {
                     </div>
                 </Form>
             </Modal>
-
-            {/* Modal de Pagamento Stripe para Assinatura */}
-            <VendorSubscriptionModal
-                isVisible={isSubModalVisible}
-                onClose={() => setIsSubModalVisible(false)}
-                planType={selectedPlan}
-                token={user?.token}
-                onSuccess={handleSubscriptionSuccess}
-            />
         </div>
     );
 };

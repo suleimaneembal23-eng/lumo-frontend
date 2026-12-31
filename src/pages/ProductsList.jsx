@@ -274,7 +274,7 @@ const ProductsList = () => {
                             Catálogo Completo
                         </h1>
                         <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                            Explora {filteredProducts.length} produtos exclusivos em Bissau.
+                            Explora {filteredProducts.length} produtos exclusivos em Portugal.
                         </p>
                     </div>
 

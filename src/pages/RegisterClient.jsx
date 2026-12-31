@@ -12,7 +12,7 @@ const RegisterClient = () => {
 
   const welcomeCode = settings?.welcomeCouponCode || "BEMVINDO10";
   const welcomeDiscount = settings?.welcomeCouponDiscount || 10;
-  const siteName = settings?.siteName || "LumoBissau";
+  const siteName = settings?.siteName || "Lumo";
 
   const [formData, setFormData] = useState({
     name: "",

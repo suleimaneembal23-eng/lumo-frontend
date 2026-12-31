@@ -4,7 +4,7 @@ import { SettingsContext } from "../context/SettingsContext";
 
 const ReturnsPolicy = () => {
     const { settings } = useContext(SettingsContext);
-    const siteName = settings?.siteName || "LumoBissau";
+    const siteName = settings?.siteName || "Lumo";
     const returnDays = settings?.returnPolicyDays || 30;
 
     return (

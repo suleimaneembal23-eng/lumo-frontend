@@ -199,7 +199,7 @@ const Cart = () => {
 
               <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 pt-1">
                 <Shield size={12} className="text-emerald-500" />
-                Compra 100% Segura em Bissau
+                Compra 100% Segura em Portugal
               </div>
             </div>
           </div>
