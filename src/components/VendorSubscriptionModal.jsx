@@ -6,7 +6,8 @@ import { loadStripe } from '@stripe/stripe-js';
 import { CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
 
 // Load Stripe
-const stripePromise = loadStripe(process.env.REACT_APP_STRIPE_PUBLIC_KEY || "pk_test_51SrVzUCe9WduHbClZfjOXjePXFBKBSRKDDUWETQcySYgzD8pOkWjw1DmP2TejWwHFyit18dl1dXFApDZR6r1Yj7y000Z2NAz59");
+const stripePublicKey = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_STRIPE_PUBLIC_KEY) || "pk_test_51SrVzUCe9WduHbClZfjOXjePXFBKBSRKDDUWETQcySYgzD8pOkWjw1DmP2TejWwHFyit18dl1dXFApDZR6r1Yj7y000Z2NAz59";
+const stripePromise = loadStripe(stripePublicKey);
 
 const SubscriptionForm = ({ planType, amount, onSuccess, onCancel, token }) => {
     const stripe = useStripe();
@@ -154,7 +155,7 @@ const VendorSubscriptionModal = ({ isVisible, onClose, planType, token, onSucces
 
     return (
         <Modal
-            title={<span className="text-xl font-bold text-gray-800">Ativar Assinatura Premium �x}</span>}
+            title={<span className="text-xl font-bold text-gray-800">Ativar Assinatura Premium</span>}
             open={isVisible}
             onCancel={onClose}
             footer={null}

@@ -1,457 +1,280 @@
 import React, { useState, useEffect, useContext } from "react";
-import {
-  Layout,
-  Tabs,
-  Form,
-  Input,
-  Button,
-  Card,
-  Row,
-  Col,
-  Typography,
-  message,
-  Table,
-  Tag,
-  Space,
-  Divider,
-  Spin,
-  Modal,
-  Popconfirm
-} from "antd";
-import {
-  UserOutlined,
-  ShoppingOutlined,
-  LockOutlined,
-  LogoutOutlined,
-  SaveOutlined,
-  EyeInvisibleOutlined,
-  EyeTwoTone,
-  HomeOutlined,
-  PhoneOutlined,
-  MailOutlined,
-  DeleteOutlined,
-  StopOutlined
-} from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
+import { User, Mail, Lock, Phone, MapPin, Save, LogOut, CheckCircle, AlertCircle } from "lucide-react";
 import { AuthContext } from "../../context/Authcontext";
-import { SettingsContext } from "../../context/SettingsContext";
-import { useCurrency } from "../../context/CurrencyContext";
-import dayjs from "dayjs";
-
-const { Title, Text } = Typography;
-const { TabPane } = Tabs;
 
 const MyProfile = () => {
   const { user, logout } = useContext(AuthContext);
-  const { settings } = useContext(SettingsContext);
-  const { formatPrice } = useCurrency();
   const navigate = useNavigate();
-  const [form] = Form.useForm();
-  const [passwordForm] = Form.useForm();
 
-  const [loading, setLoading] = useState(true);
-  const [updating, setUpdating] = useState(false);
-  const [orders, setOrders] = useState([]);
-  const [loadingOrders, setLoadingOrders] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    address: ""
+  });
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
 
-  // Carregar dados do perfil
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [profileMsg, setProfileMsg] = useState(null);
+  const [passwordMsg, setPasswordMsg] = useState(null);
+
   useEffect(() => {
     if (!user) {
       navigate("/login");
       return;
     }
-    fetchProfile();
-    fetchOrders();
+    setFormData({
+      name: user.name || "",
+      email: user.email || "",
+      phone: user.phone || "",
+      address: user.address || ""
+    });
   }, [user, navigate]);
 
-  const fetchProfile = async () => {
+  const handleProfileSubmit = async (e) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileMsg(null);
     try {
-      const res = await fetch(`/api/clients/${user.id}`, {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        // Flatten address object for the form
-        form.setFieldsValue({
-          ...data,
-          addressLine1: data.address?.line1,
-          city: data.address?.city,
-          country: data.address?.country
-        });
-      } else {
-        message.error("Erro ao carregar perfil");
-      }
-    } catch (err) {
-      console.error(err);
-      message.error("Erro de conexão");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchOrders = async () => {
-    setLoadingOrders(true);
-    try {
-      const res = await fetch(`/api/users/profile`, {
-        headers: { Authorization: `Bearer ${user.token}` },
-      });
-      if (res.ok) {
-        setOrders(await res.json());
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoadingOrders(false);
-    }
-  };
-
-  const handleUpdateProfile = async (values) => {
-    console.log("Submitting Profile Update:", values);
-    setUpdating(true);
-    try {
-      const res = await fetch(`/api/clients/${user.id}`, {
+      const res = await fetch(`/api/clients/me`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${user.token}`,
+          Authorization: `Bearer ${user?.token}`
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify(formData)
       });
-
-      if (res.ok) {
-        message.success("Perfil atualizado com sucesso!");
-        // Opcional: Atualizar contexto se o nome mudar
-      } else {
-        const err = await res.json();
-        console.error("Update Error:", err);
-        message.error(err.message || "Erro ao atualizar");
-      }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Erro ao atualizar dados.");
+      
+      // Update local storage
+      const updatedUser = { ...user, ...formData };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setProfileMsg({ type: "success", text: "Dados atualizados com sucesso!" });
     } catch (err) {
-      console.error(err);
-      message.error("Erro ao atualizar perfil");
+      setProfileMsg({ type: "error", text: err.message });
     } finally {
-      setUpdating(false);
+      setSavingProfile(false);
     }
   };
 
-  const handleChangePassword = async (values) => {
-    console.log("Submitting Password Change:", values);
-    setUpdating(true);
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      setPasswordMsg({ type: "error", text: "A nova senha e a confirmação não coincidem." });
+      return;
+    }
+    if (passwordData.newPassword.length < 6) {
+      setPasswordMsg({ type: "error", text: "A nova senha deve ter pelo menos 6 caracteres." });
+      return;
+    }
+
+    setSavingPassword(true);
+    setPasswordMsg(null);
     try {
-      const { API_URL } = require("../../config");
-      const res = await fetch(
-        `${API_URL}/auth/change-password`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${user.token}`,
-          },
-          body: JSON.stringify({
-            oldPassword: values.currentPassword,
-            newPassword: values.newPassword
-          }),
-        }
-      );
-
-      if (res.ok) {
-        message.success("Senha alterada com sucesso!");
-        passwordForm.resetFields();
-      } else {
-        const err = await res.json();
-        console.error("Password Change Error:", err);
-        message.error(err.message || "Erro ao alterar senha");
-      }
+      const res = await fetch(`/api/auth/update-password`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user?.token}`
+        },
+        body: JSON.stringify({
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Erro ao atualizar senha.");
+      setPasswordMsg({ type: "success", text: "Senha alterada com sucesso!" });
+      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
     } catch (err) {
-      console.error(err);
-      message.error("Erro de conexão");
+      setPasswordMsg({ type: "error", text: err.message });
     } finally {
-      setUpdating(false);
+      setSavingPassword(false);
     }
   };
-
-  const columns = [
-    {
-      title: "ID Pedido",
-      dataIndex: "_id",
-      key: "_id",
-      render: (id) => <Text copyable>{id.substring(0, 8)}...</Text>,
-    },
-    {
-      title: "Data",
-      dataIndex: "createdAt",
-      key: "createdAt",
-      render: (date) => dayjs(date).format("DD/MM/YYYY"),
-    },
-    {
-      title: "Total",
-      dataIndex: "totalPrice",
-      key: "totalPrice",
-      render: (price) => <Text strong>{formatPrice(price)}</Text>,
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status) => {
-        let color = "default";
-        let text = status;
-        switch (status) {
-          case "paid": color = "green"; text = "Pago"; break;
-          case "pending": color = "orange"; text = "Pendente"; break;
-          case "shipped": color = "blue"; text = "Enviado"; break;
-          case "delivered": color = "purple"; text = "Entregue"; break;
-          case "cancelled": color = "red"; text = "Cancelado"; break;
-          default: break;
-        }
-        return <Tag color={color}>{(text || '').toUpperCase()}</Tag>;
-      },
-    },
-    {
-      title: "Ações",
-      key: "actions",
-      render: (_, record) => (
-        <Button size="small" onClick={() => navigate(`/order/${record._id}`)}>
-          Detalhes
-        </Button>
-      ),
-    },
-  ];
-
-  if (loading) {
-    return (
-      <div style={{ height: "80vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
-        <Spin size="large" tip="Carregando perfil..." />
-      </div>
-    );
-  }
 
   return (
-    <div style={{ minHeight: "100vh", background: settings?.backgroundColor || "#f0f2f5", padding: "40px 20px" }}>
-      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-          <Title level={2} style={{ margin: 0, color: settings?.primaryColor }}>Meu Perfil</Title>
-          <Button
-            danger
-            icon={<LogoutOutlined />}
-            onClick={() => { logout(); navigate("/"); }}
-          >
-            Sair
-          </Button>
+    <div className="max-w-2xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+            <User className="text-purple-600" size={28} />
+            Meu Perfil
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Gira os seus dados pessoais, telefone e segurança de acesso
+          </p>
         </div>
-
-        <Card
-          bordered={false}
-          style={{ borderRadius: 12, boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}
+        <button
+          onClick={logout}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold rounded-xl active:scale-95 transition-all"
         >
-          <Tabs defaultActiveKey="1" size="large">
+          <LogOut size={14} /> Sair
+        </button>
+      </div>
 
-            {/* ABA 1: DADOS PESSOAIS */}
-            <TabPane tab={<span><UserOutlined /> Dados Pessoais</span>} key="1">
-              <Form
-                form={form}
-                layout="vertical"
-                onFinish={handleUpdateProfile}
-                style={{ maxWidth: 600, margin: "20px auto 0" }}
-              >
-                <Row gutter={16}>
-                  <Col span={24}>
-                    <Form.Item name="name" label="Nome Completo" rules={[{ required: true }]}>
-                      <Input prefix={<UserOutlined />} size="large" />
-                    </Form.Item>
-                  </Col>
-                  <Col span={24}>
-                    <Form.Item name="email" label="Email" rules={[{ required: true, type: "email" }]}>
-                      <Input prefix={<MailOutlined />} size="large" disabled />
-                    </Form.Item>
-                  </Col>
-                  <Col span={24}>
-                    <Form.Item name="phone" label="Telefone">
-                      <Input prefix={<PhoneOutlined />} size="large" />
-                    </Form.Item>
-                  </Col>
+      {/* Profile Form */}
+      <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-sm">
+        <h2 className="text-base sm:text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
+          <User className="text-purple-600" size={18} /> Informações Pessoais
+        </h2>
 
-                  <Col span={24}>
-                    <Form.Item name="addressLine1" label="Endereço (Rua, Número, Bairro)">
-                      <Input prefix={<HomeOutlined />} size="large" placeholder="Ex: Rua das Flores, 123" />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item name="city" label="Cidade">
-                      <Input size="large" placeholder="Ex: Luanda" />
-                    </Form.Item>
-                  </Col>
-                  <Col span={12}>
-                    <Form.Item name="country" label="País">
-                      <Input size="large" placeholder="Ex: Angola" />
-                    </Form.Item>
-                  </Col>
-                </Row>
+        {profileMsg && (
+          <div className={`p-3.5 rounded-2xl mb-4 flex items-center gap-2 text-xs font-semibold ${
+            profileMsg.type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"
+          }`}>
+            {profileMsg.type === "success" ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
+            {profileMsg.text}
+          </div>
+        )}
 
-                <Divider />
-
-                <Form.Item>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    icon={<SaveOutlined />}
-                    loading={updating}
-                    block
-                    size="large"
-                    style={{ background: settings?.primaryColor, borderColor: settings?.primaryColor }}
-                  >
-                    Salvar Alterações
-                  </Button>
-                </Form.Item>
-              </Form>
-            </TabPane>
-
-            {/* ABA 2: MEUS PEDIDOS */}
-            <TabPane tab={<span><ShoppingOutlined /> Meus Pedidos</span>} key="2">
-              <Table 
-                dataSource={orders}
-                columns={columns}
-                rowKey="_id"
-                loading={loadingOrders}
-                pagination={{ pageSize: 5 }}
-                locale={{ emptyText: "Você ainda não fez nenhum pedido." }}
+        <form onSubmit={handleProfileSubmit} className="space-y-4 text-xs sm:text-sm">
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Nome Completo</label>
+            <div className="relative">
+              <User className="absolute left-3.5 top-3.5 text-slate-400" size={16} />
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white transition-all"
+                required
               />
-            </TabPane>
+            </div>
+          </div>
 
-            {/* ABA 3: SEGURAN�!A */}
-            <TabPane tab={<span><LockOutlined /> Segurança</span>} key="3">
-              <div style={{ maxWidth: 500, margin: "20px auto 0" }}>
-                <Title level={4} style={{ textAlign: "center", marginBottom: 24 }}>Alterar Senha</Title>
-                <Form
-                  form={passwordForm}
-                  layout="vertical"
-                  onFinish={handleChangePassword}
-                >
-                  <Form.Item
-                    name="currentPassword"
-                    label="Senha Atual"
-                    rules={[{ required: true, message: "Digite sua senha atual" }]}
-                  >
-                    <Input.Password iconRender={visible => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)} size="large" />
-                  </Form.Item>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Email (não alterável)</label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-3.5 text-slate-400" size={16} />
+              <input
+                type="email"
+                value={formData.email}
+                disabled
+                className="w-full pl-10 pr-4 py-3 bg-slate-100 text-slate-400 border border-slate-200 rounded-xl outline-none cursor-not-allowed"
+              />
+            </div>
+          </div>
 
-                  <Form.Item
-                    name="newPassword"
-                    label="Nova Senha"
-                    rules={[
-                      { required: true, message: "Digite a nova senha" },
-                      { min: 6, message: "A senha deve ter pelo menos 6 caracteres" }
-                    ]}
-                  >
-                    <Input.Password iconRender={visible => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)} size="large" />
-                  </Form.Item>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Telefone / WhatsApp</label>
+            <div className="relative">
+              <Phone className="absolute left-3.5 top-3.5 text-slate-400" size={16} />
+              <input
+                type="text"
+                placeholder="+245 955 000 000"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white transition-all"
+              />
+            </div>
+          </div>
 
-                  <Form.Item
-                    name="confirmPassword"
-                    label="Confirmar Nova Senha"
-                    dependencies={['newPassword']}
-                    rules={[
-                      { required: true, message: "Confirme a nova senha" },
-                      ({ getFieldValue }) => ({
-                        validator(_, value) {
-                          if (!value || getFieldValue('newPassword') === value) {
-                            return Promise.resolve();
-                          }
-                          return Promise.reject(new Error('As senhas não coincidem!'));
-                        },
-                      }),
-                    ]}
-                  >
-                    <Input.Password iconRender={visible => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)} size="large" />
-                  </Form.Item>
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Morada de Entrega Padrão</label>
+            <div className="relative">
+              <MapPin className="absolute left-3.5 top-3.5 text-slate-400" size={16} />
+              <input
+                type="text"
+                placeholder="Rua, Bairro, Cidade"
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white transition-all"
+              />
+            </div>
+          </div>
 
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    loading={updating}
-                    block
-                    size="large"
-                    danger
-                  >
-                    Alterar Senha
-                  </Button>
-                </Form>
+          <button
+            type="submit"
+            disabled={savingProfile}
+            className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-purple-600/25 active:scale-95 transition-all flex items-center justify-center gap-2 mt-2 disabled:opacity-70"
+          >
+            {savingProfile ? (
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+            ) : (
+              <>
+                <Save size={18} /> Salvar Alterações
+              </>
+            )}
+          </button>
+        </form>
+      </div>
 
-                <Divider />
+      {/* Security Form */}
+      <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-sm">
+        <h2 className="text-base sm:text-lg font-black text-slate-900 mb-4 flex items-center gap-2">
+          <Lock className="text-purple-600" size={18} /> Segurança da Conta
+        </h2>
 
-                {/* ACCOUNT MANAGEMENT */}
-                <div style={{ marginTop: 40 }}>
-                  <Title level={4} style={{ textAlign: "center", marginBottom: 24, color: "#ef4444" }}>Gerenciar Conta</Title>
+        {passwordMsg && (
+          <div className={`p-3.5 rounded-2xl mb-4 flex items-center gap-2 text-xs font-semibold ${
+            passwordMsg.type === "success" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"
+          }`}>
+            {passwordMsg.type === "success" ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
+            {passwordMsg.text}
+          </div>
+        )}
 
-                  <Space direction="vertical" size="large" style={{ width: "100%" }}>
-                    <Popconfirm
-                      title="Suspender Conta"
-                      description="Tem certeza? Você não poderá fazer login até reativar sua conta."
-                      onConfirm={async () => {
-                        try {
-                          const res = await fetch(`/api/clients/${user.id}/suspend`, {
-                            method: "PUT",
-                            headers: { Authorization: `Bearer ${user.token}` }
-                          });
-                          if (res.ok) {
-                            message.success("Conta suspensa. Você será desconectado.");
-                            setTimeout(() => { logout(); navigate("/"); }, 2000);
-                          } else {
-                            message.error("Erro ao suspender conta");
-                          }
-                        } catch (err) {
-                          message.error("Erro de conexão");
-                        }
-                      }}
-                      okText="Sim, suspender"
-                      cancelText="Cancelar"
-                      okButtonProps={{ danger: true }}
-                    >
-                      <Button block size="large" icon={<StopOutlined />} style={{ borderColor: "#f59e0b", color: "#f59e0b" }}>
-                        Suspender Minha Conta
-                      </Button>
-                    </Popconfirm>
+        <form onSubmit={handlePasswordSubmit} className="space-y-4 text-xs sm:text-sm">
+          <div>
+            <label className="block font-bold text-slate-700 mb-1">Senha Atual</label>
+            <input
+              type="password"
+              placeholder="Digite a senha atual"
+              value={passwordData.currentPassword}
+              onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white transition-all"
+              required
+            />
+          </div>
 
-                    <Popconfirm
-                      title="Eliminar Conta Permanentemente"
-                      description={
-                        <div>
-                          <p style={{ color: "#ef4444", fontWeight: "bold" }}>�a�️ ATEN�!ÒO: Esta ação é IRREVERSÍVEL!</p>
-                          <p>Todos os seus dados, pedidos e histórico serão permanentemente deletados.</p>
-                        </div>
-                      }
-                      onConfirm={async () => {
-                        try {
-                          const res = await fetch(`/api/clients/${user.id}`, {
-                            method: "DELETE",
-                            headers: { Authorization: `Bearer ${user.token}` }
-                          });
-                          if (res.ok) {
-                            message.success("Conta eliminada com sucesso.");
-                            setTimeout(() => { logout(); navigate("/"); }, 2000);
-                          } else {
-                            message.error("Erro ao eliminar conta");
-                          }
-                        } catch (err) {
-                          message.error("Erro de conexão");
-                        }
-                      }}
-                      okText="Sim, eliminar permanentemente"
-                      cancelText="Cancelar"
-                      okButtonProps={{ danger: true }}
-                    >
-                      <Button block size="large" danger icon={<DeleteOutlined />}>
-                        Eliminar Minha Conta
-                      </Button>
-                    </Popconfirm>
-                  </Space>
-                </div>
-              </div>
-            </TabPane>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Nova Senha</label>
+              <input
+                type="password"
+                placeholder="Mínimo 6 caracteres"
+                value={passwordData.newPassword}
+                onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white transition-all"
+                required
+              />
+            </div>
+            <div>
+              <label className="block font-bold text-slate-700 mb-1">Confirmar Nova Senha</label>
+              <input
+                type="password"
+                placeholder="Repita a nova senha"
+                value={passwordData.confirmPassword}
+                onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white transition-all"
+                required
+              />
+            </div>
+          </div>
 
-          </Tabs>
-        </Card>
+          <button
+            type="submit"
+            disabled={savingPassword}
+            className="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl active:scale-95 transition-all flex items-center justify-center gap-2 mt-2 disabled:opacity-70"
+          >
+            {savingPassword ? (
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+            ) : (
+              <>
+                <Lock size={18} /> Atualizar Senha
+              </>
+            )}
+          </button>
+        </form>
       </div>
     </div>
   );

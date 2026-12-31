@@ -1,203 +1,360 @@
 import React, { useState, useContext } from 'react';
-import { Search, Package, CheckCircle, Clock, Truck, MapPin, AlertCircle } from 'lucide-react';
+import { 
+  Search, Package, CheckCircle, Clock, Truck, Home, MapPin, 
+  AlertCircle, MessageCircle, Copy, Check, Building2, ChevronRight, ShoppingBag 
+} from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { SettingsContext } from '../context/SettingsContext';
+import { useCurrency } from '../context/CurrencyContext';
 
 const OrderTracking = () => {
-    const [orderId, setOrderId] = useState('');
-    const [email, setEmail] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-    const [trackingData, setTrackingData] = useState(null);
-    const { settings } = useContext(SettingsContext);
+  const [orderId, setOrderId] = useState('');
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [trackingData, setTrackingData] = useState(null);
+  const [copiedCode, setCopiedCode] = useState(null);
+  const { settings } = useContext(SettingsContext);
+  const { formatPrice } = useCurrency();
 
-    const handleTrack = async (e) => {
-        e.preventDefault();
-        setError(null);
-        setTrackingData(null);
-        setLoading(true);
+  const handleTrack = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setTrackingData(null);
+    setLoading(true);
 
-        try {
-            const res = await fetch('/api/orders/track', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orderId, email })
-            });
+    try {
+      const res = await fetch('/api/orders/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: orderId.trim(), email: email.trim() })
+      });
 
-            const data = await res.json();
+      const data = await res.json();
 
-            if (!res.ok) {
-                throw new Error(data.message || 'Erro ao buscar pedido');
-            }
+      if (!res.ok) {
+        throw new Error(data.message || 'Erro ao rastrear pedido. Verifique o código e o email.');
+      }
 
-            setTrackingData(data);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
+      setTrackingData(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const getStatusIcon = (status) => {
-        switch (status) {
-            case 'pending': return <Clock className="text-yellow-500" />;
-            case 'confirmed': return <CheckCircle className="text-blue-500" />;
-            case 'paid': return <CheckCircle className="text-green-500" />;
-            case 'shipped': return <Truck className="text-purple-500" />;
-            case 'delivered': return <MapPin className="text-green-600" />;
-            case 'cancelled': return <AlertCircle className="text-red-500" />;
-            default: return <Package />;
-        }
-    };
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text);
+    setCopiedCode(text);
+    setTimeout(() => setCopiedCode(null), 2000);
+  };
 
-    const getStepColor = (step, currentStatus) => {
-        // Lógica simples de progresso visual
-        const statusOrder = ['pending', 'confirmed', 'paid', 'shipped', 'delivered'];
-        const currentIndex = statusOrder.indexOf(currentStatus === 'paid' ? 'confirmed' : currentStatus); // Paid trata como confirmed visualmente
-        const stepIndex = statusOrder.indexOf(step);
+  const siteName = settings?.siteName || 'LumoBissau';
 
-        if (currentStatus === 'cancelled') return 'bg-red-100 text-red-500';
-        if (stepIndex <= currentIndex) return 'bg-blue-600 text-white border-blue-600';
-        return 'bg-white text-gray-400 border-gray-200';
-    };
+  const getStatusStep = (status) => {
+    switch (status) {
+      case 'pending': return 0;
+      case 'confirmed': return 1;
+      case 'paid': return 1;
+      case 'shipped': return 2;
+      case 'ready_for_pickup': return 2;
+      case 'delivered': return 3;
+      default: return 0;
+    }
+  };
 
-    const siteName = settings?.siteName || 'nossa loja';
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case 'pending': return { label: 'Pendente', bg: 'bg-amber-50 text-amber-700 border-amber-200' };
+      case 'confirmed': return { label: 'Confirmado', bg: 'bg-blue-50 text-blue-700 border-blue-200' };
+      case 'paid': return { label: 'Pago', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+      case 'shipped': return { label: 'Em Trânsito / Enviado', bg: 'bg-purple-50 text-purple-700 border-purple-200' };
+      case 'ready_for_pickup': return { label: 'Pronto p/ Levantamento', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+      case 'delivered': return { label: 'Entregue', bg: 'bg-green-50 text-green-700 border-green-200' };
+      case 'cancelled': return { label: 'Cancelado', bg: 'bg-rose-50 text-rose-700 border-rose-200' };
+      default: return { label: status || 'Processando', bg: 'bg-slate-50 text-slate-700 border-slate-200' };
+    }
+  };
 
-    return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
-            <Helmet>
-                <title>Rastrear Pedido | {siteName}</title>
-                <meta name="description" content={`Acompanhe o status da sua entrega na ${siteName} em tempo real.`} />
-            </Helmet>
+  const packageSteps = [
+    { label: "Pendente", icon: <Clock size={14} /> },
+    { label: "Confirmado", icon: <CheckCircle size={14} /> },
+    { label: "Em Trânsito", icon: <Truck size={14} /> },
+    { label: "Entregue", icon: <Home size={14} /> },
+  ];
 
-            <div className="max-w-xl w-full">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Rastrear Pedido</h1>
-                    <p className="text-gray-500">Digite o código do pedido e o email utilizado na compra.</p>
-                </div>
+  const packages = trackingData?.shopOrders && trackingData.shopOrders.length > 0 
+    ? trackingData.shopOrders 
+    : (trackingData ? [{
+        shopName: "LumoBissau Central",
+        originCity: "Bissau",
+        estimatedDelivery: "3 a 5 dias úteis",
+        trackingCode: `TRK-${trackingData._id?.slice(-6).toUpperCase()}`,
+        status: trackingData.status || "pending",
+        items: trackingData.items || []
+      }] : []);
 
-                <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
-                    <form onSubmit={handleTrack} className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">ID do Pedido</label>
-                            <input
-                                type="text"
-                                placeholder="Ex: 65a8f..."
-                                value={orderId}
-                                onChange={(e) => setOrderId(e.target.value.trim())}
-                                className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-blue-500 transition-colors"
-                                required
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Email da Compra</label>
-                            <input
-                                type="email"
-                                placeholder="seu@email.com"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-blue-500 transition-colors"
-                                required
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-full py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all shadow-lg active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
-                        >
-                            {loading ? 'Buscando...' : <><Search size={20} /> Rastrear</>}
-                        </button>
-                    </form>
+  return (
+    <div className="min-h-[85vh] flex flex-col items-center justify-center px-3 sm:px-6 py-6 sm:py-12">
+      <Helmet>
+        <title>Rastrear Pedido | {siteName}</title>
+        <meta name="description" content={`Acompanhe os pacotes da sua entrega na ${siteName} em tempo real.`} />
+      </Helmet>
 
-                    {error && (
-                        <div className="mt-4 p-4 bg-red-50 text-red-600 rounded-xl flex items-center gap-2 text-sm font-medium animate-pulse">
-                            <AlertCircle size={18} />
-                            {error}
-                        </div>
-                    )}
-                </div>
-
-                {trackingData && (
-                    <div className="bg-white rounded-2xl shadow-xl p-8 animate-fade-in">
-                        <div className="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
-                            <div>
-                                <h2 className="text-xl font-bold text-gray-900">Pedido #{trackingData._id.slice(-6).toUpperCase()}</h2>
-                                <p className="text-sm text-gray-500">{new Date(trackingData.createdAt).toLocaleDateString()}</p>
-                            </div>
-                            <div className="flex flex-col items-end">
-                                <span className="font-bold text-lg text-blue-600">{Math.round(trackingData.totalPrice).toLocaleString('de-DE')} FCFA</span>
-                                <span className="capitalize px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-600">
-                                    {trackingData.status === 'paid' ? 'Pago' : trackingData.status}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="space-y-6">
-                            {trackingData.shopOrders.map((shopOrder, idx) => (
-                                <div key={idx} className="bg-gray-50 rounded-2xl p-6 border border-gray-100 shadow-sm relative overflow-hidden">
-                                    <div className="flex justify-between items-center mb-6">
-                                        <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                                            <Package className="text-blue-600" />
-                                            {shopOrder.shopName}
-                                        </h3>
-                                        <span className="px-3 py-1 bg-white rounded-full text-xs font-bold text-gray-600 border border-gray-200">
-                                            {shopOrder.trackingCode || 'TRK-PENDING'}
-                                        </span>
-                                    </div>
-
-                                    {/* TIMELINE POR LOJA */}
-                                    <div className="relative flex justify-between items-center mb-8">
-                                        <div className="absolute top-1/2 left-0 w-full h-1 bg-gray-200 -z-0"></div>
-                                        {[
-                                            { id: 'pending', label: 'Pendente', icon: Clock },
-                                            { id: 'confirmed', label: 'Processando', icon: CheckCircle },
-                                            { id: 'shipped', label: 'Enviado', icon: Truck },
-                                            { id: 'delivered', label: 'Entregue', icon: MapPin }
-                                        ].map((step, sIdx) => {
-                                            const activeClass = getStepColor(step.id, shopOrder.status);
-                                            const Icon = step.icon;
-                                            return (
-                                                <div key={sIdx} className="relative z-10 flex flex-col items-center">
-                                                    <div className={`w-8 h-8 rounded-full border-4 flex items-center justify-center transition-all ${activeClass}`}>
-                                                        <Icon size={12} />
-                                                    </div>
-                                                    <span className="text-[10px] font-bold mt-1 text-gray-500 uppercase">{step.label}</span>
-                                                </div>
-                                            )
-                                        })}
-                                    </div>
-
-                                    {/* ITENS DA LOJA */}
-                                    <div className="space-y-2 mt-4">
-                                        {shopOrder.items.map((item, i) => (
-                                            <div key={i} className="flex items-center gap-3 p-2 bg-white rounded-xl border border-gray-100">
-                                                <img src={item.image} alt={item.name} className="w-10 h-10 object-contain bg-gray-50 rounded border border-gray-100" />
-                                                <div>
-                                                    <p className="font-bold text-gray-800 text-sm">{item.name}</p>
-                                                    <p className="text-xs text-gray-500">Qtd: {item.quantity}</p>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    
-                                    <div className="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-500 font-medium flex justify-between items-center">
-                                        <span>Método de Entrega: <strong className="text-gray-700">{shopOrder.deliveryMethod === 'pickup' ? 'Levantamento na Loja' : 'Entrega Domiciliar'}</strong></span>
-                                        <span className="capitalize text-blue-600 bg-blue-50 px-2 py-1 rounded">{shopOrder.status}</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="mt-8 pt-4 border-t border-gray-100 text-center">
-                            <p className="text-sm text-gray-500">
-                                Endereço Base: <span className="font-bold text-gray-700">{trackingData.shippingAddress.line1}, {trackingData.shippingAddress.city}, {trackingData.shippingAddress.country}</span>
-                            </p>
-                        </div>
-                    </div>
-                )}
-            </div>
+      <div className="max-w-2xl w-full">
+        {/* Header */}
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-100 to-indigo-100 text-purple-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
+            <Package size={28} />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Rastreamento de Encomendas</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">
+            Acompanhe cada pacote da sua compra de forma independente, com estimativas de entrega e status por vendedor.
+          </p>
         </div>
-    );
+
+        {/* Search Form Card */}
+        <div className="bg-white rounded-3xl shadow-xs border border-slate-100 p-5 sm:p-7 mb-6">
+          <form onSubmit={handleTrack} className="space-y-4">
+            {error && (
+              <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs sm:text-sm text-rose-700 font-medium flex items-center gap-2">
+                <AlertCircle size={18} className="shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Código do Pedido ou Código de Rastreio (TRK-...)
+              </label>
+              <input
+                type="text"
+                placeholder="Ex: 65a8f... ou TRK-481920"
+                value={orderId}
+                onChange={(e) => setOrderId(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white text-xs sm:text-sm transition-all"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                Email da Compra (opcional)
+              </label>
+              <input
+                type="email"
+                placeholder="seu@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-purple-500 focus:bg-white text-xs sm:text-sm transition-all"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-95 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-purple-200 transition-all flex items-center justify-center gap-2 disabled:opacity-70 mt-2"
+            >
+              {loading ? (
+                <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+              ) : (
+                <>
+                  <Search size={18} /> Rastrear Encomenda
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+
+        {/* Tracking Result - DIVIDIDO POR PACOTES (ESTILO SHEIN) */}
+        {trackingData && (
+          <div className="space-y-4 animate-slide-up">
+            
+            {/* Global Order Summary Banner */}
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ENCOMENDA</span>
+                <h3 className="text-base font-black text-slate-900">
+                  #{trackingData._id?.slice(-6).toUpperCase()}
+                </h3>
+                <span className="text-[11px] text-slate-400">
+                  Comprado em {new Date(trackingData.createdAt).toLocaleDateString("pt-PT")}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 self-end sm:self-auto">
+                <span className="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-100 px-3 py-1 rounded-xl">
+                  {packages.length} {packages.length === 1 ? 'Pacote' : 'Pacotes Divididos'}
+                </span>
+                <div className="text-right">
+                  <span className="text-[10px] text-slate-400 block">Total</span>
+                  <span className="text-sm font-black text-slate-900">{formatPrice(trackingData.totalPrice)}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Sub-orders / Packages List (Shein style) */}
+            {packages.map((pkg, idx) => {
+              const statusInfo = getStatusBadge(pkg.status);
+              const currentStep = getStatusStep(pkg.status);
+              const isCancelled = pkg.status === 'cancelled';
+              const vendorCity = pkg.originCity || (pkg.shopId?.vendorInfo?.pickupAddress?.city) || "Bissau";
+              const deliveryEstimate = pkg.estimatedDelivery || (pkg.shopId?.vendorInfo?.shippingSettings?.deliveryTime) || "3 a 5 dias úteis";
+              const storeName = pkg.shopName || (pkg.shopId?.vendorInfo?.storeName) || "Loja Parceira";
+
+              return (
+                <div 
+                  key={idx} 
+                  className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-4"
+                >
+                  {/* Package Top bar */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-purple-600 text-white font-black text-[10px] uppercase tracking-wider">
+                          Pacote {idx + 1} de {packages.length}
+                        </span>
+                        <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                          <Building2 size={15} className="text-purple-600" />
+                          {storeName}
+                        </h4>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1.5">
+                        <span className="flex items-center gap-1">
+                          <MapPin size={12} className="text-purple-600" /> Enviado de: <strong className="text-slate-700">{vendorCity}</strong>
+                        </span>
+                        <span>&bull;</span>
+                        <span className="flex items-center gap-1 font-semibold text-emerald-700">
+                          ⏱️ Previsão: {deliveryEstimate}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-start sm:self-auto">
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${statusInfo.bg}`}>
+                        {statusInfo.label}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Tracking Code with Copy */}
+                  {pkg.trackingCode && (
+                    <div className="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="text-slate-400 font-semibold">Código de Rastreio:</span>
+                        <span className="font-mono font-bold text-purple-700">{pkg.trackingCode}</span>
+                      </div>
+                      <button
+                        onClick={() => copyToClipboard(pkg.trackingCode)}
+                        className="text-slate-500 hover:text-purple-600 p-1 flex items-center gap-1 font-semibold text-[11px]"
+                      >
+                        {copiedCode === pkg.trackingCode ? (
+                          <>
+                            <Check size={13} className="text-emerald-600" />
+                            <span className="text-emerald-600">Copiado</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy size={13} />
+                            <span>Copiar</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Package Stepper Timeline */}
+                  {!isCancelled && (
+                    <div className="py-2">
+                      <div className="grid grid-cols-4 gap-1 text-center">
+                        {packageSteps.map((st, i) => {
+                          const isPassed = currentStep >= i;
+                          const isCurrent = currentStep === i;
+                          return (
+                            <div key={i} className="flex flex-col items-center">
+                              <div
+                                className={`w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-xs font-bold mb-1.5 transition-all ${
+                                  isCurrent
+                                    ? "bg-purple-600 text-white shadow-md shadow-purple-600/30 scale-105"
+                                    : isPassed
+                                    ? "bg-purple-100 text-purple-700"
+                                    : "bg-slate-100 text-slate-400"
+                                }`}
+                              >
+                                {st.icon}
+                              </div>
+                              <span
+                                className={`text-[10px] sm:text-xs font-bold truncate max-w-full ${
+                                  isCurrent ? "text-purple-600 font-black" : isPassed ? "text-slate-800" : "text-slate-400"
+                                }`}
+                              >
+                                {st.label}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Items in this Package */}
+                  <div className="pt-1">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+                      Artigos neste pacote ({pkg.items?.length || 0})
+                    </span>
+                    <div className="space-y-2">
+                      {pkg.items?.map((it, itIdx) => {
+                        const img = it.image || it.productId?.image || '/Logo.png';
+                        return (
+                          <div
+                            key={itIdx}
+                            className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50/80 border border-slate-100"
+                          >
+                            <div className="w-12 h-12 rounded-lg bg-white overflow-hidden shrink-0 border border-slate-200/50 p-0.5">
+                              <img
+                                src={img.startsWith('/uploads') ? img : (img || '/Logo.png')}
+                                alt={it.name}
+                                className="w-full h-full object-contain mix-blend-multiply"
+                              />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h5 className="font-bold text-slate-800 text-xs truncate">{it.name}</h5>
+                              <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">
+                                {it.size && <span>Tam: <strong>{it.size}</strong></span>}
+                                <span>Qtd: <strong>{it.quantity || 1}</strong></span>
+                              </div>
+                            </div>
+                            <span className="font-black text-slate-900 text-xs shrink-0">
+                              {formatPrice(it.price * (it.quantity || 1))}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* WhatsApp Support CTA */}
+            <div className="pt-2">
+              <button
+                onClick={() => {
+                  const msg = `Olá! Gostaria de falar sobre o rastreio do meu pedido #${trackingData._id.slice(-6).toUpperCase()}.`;
+                  const whatsappNumber = settings?.contactPhone?.replace(/\D/g, '') || "245955000000";
+                  window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+                }}
+                className="w-full py-3.5 bg-[#25D366] hover:bg-[#20ba59] active:scale-95 text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 transition-all text-xs sm:text-sm"
+              >
+                <MessageCircle size={18} />
+                Dúvidas sobre os seus pacotes? Fale no WhatsApp
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 };
 
 export default OrderTracking;

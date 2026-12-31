@@ -1,37 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-
+import { 
+  TrendingUp, ShoppingBag, Shirt, Users, ArrowUpRight, ArrowDownRight, 
+  Calendar, RefreshCw, AlertCircle 
+} from "lucide-react";
 import {
-  Typography,
-  Card,
-  Row,
-  Col,
-  message,
-  Spin,
-  Statistic,
-  Button
-} from "antd";
-import {
-  EuroOutlined,
-  ShoppingOutlined,
-  SkinOutlined,
-  UsergroupAddOutlined,
-  ArrowUpOutlined,
-  RocketOutlined, // Adicionado
-} from "@ant-design/icons";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  ResponsiveContainer,
-  AreaChart,
-  Area,
+  AreaChart, Area, LineChart, Line, XAxis, YAxis, Tooltip, 
+  CartesianGrid, ResponsiveContainer 
 } from "recharts";
-
-const { Title, Text } = Typography;
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState(null);
@@ -50,12 +25,10 @@ const AdminDashboard = () => {
         const data = await res.json();
         setStats(data);
       } else {
-        message.error("Erro ao verificar status do sistema.");
         setError(true);
       }
     } catch (err) {
       console.error(err);
-      message.error("Falha de conexão com o servidor");
       setError(true);
     } finally {
       setLoading(false);
@@ -68,289 +41,243 @@ const AdminDashboard = () => {
     } else {
       setLoading(false);
       setError(true);
-      message.warning("Sessão expirada. Faça login novamente.");
     }
   }, [token]);
 
   if (loading) {
     return (
-      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "400px" }}>
-        <Spin size="large" />
+      <div className="flex flex-col items-center justify-center h-80 gap-3">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-600"></div>
+        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">A carregar métricas...</p>
       </div>
     );
   }
 
   if (error || !stats) {
     return (
-      <div style={{ textAlign: "center", marginTop: 50 }}>
-        <Title level={4} type="danger">Não foi possível carregar o dashboard</Title>
-        <Button type="primary" onClick={fetchStats}>Tentar Novamente</Button>
+      <div className="bg-white rounded-3xl p-8 max-w-md mx-auto text-center border border-slate-100 shadow-sm my-10">
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+          <AlertCircle size={28} />
+        </div>
+        <h3 className="font-black text-slate-900 text-lg mb-1">Não foi possível carregar o dashboard</h3>
+        <p className="text-xs text-slate-500 mb-6">Verifique a sua sessão ou tente recarregar.</p>
+        <button
+          onClick={fetchStats}
+          className="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl transition-all shadow-md shadow-purple-600/20 active:scale-95 inline-flex items-center gap-2"
+        >
+          <RefreshCw size={14} /> Tentar Novamente
+        </button>
       </div>
-    )
+    );
   }
 
-  // Cards de Estatísticas com Gradiente
-  const StatCard = ({ title, value, icon, color1, color2, prefix }) => (
-    <Card
-      bordered={false}
-      style={{
-        background: `linear-gradient(135deg, ${color1} 0%, ${color2} 100%)`,
-        borderRadius: 12,
-        color: "#fff",
-        boxShadow: "0 4px 15px rgba(0,0,0,0.1)",
-        height: "100%",
-      }}
-      bodyStyle={{ padding: "24px" }}
-    >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div>
-          <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 14, textTransform: "uppercase", letterSpacing: "1px" }}>
-            {title}
-          </Text>
-          <div style={{ fontSize: 32, fontWeight: "bold", marginTop: 8 }}>
-            {prefix} {typeof value === 'number' ? value.toLocaleString() : value}
-          </div>
-        </div>
-        <div style={{
-          background: "rgba(255,255,255,0.2)",
-          borderRadius: "50%",
-          padding: 12,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center"
-        }}>
-          {React.cloneElement(icon, { style: { fontSize: 24, color: "#fff" } })}
-        </div>
-      </div>
-    </Card>
-  );
-
   return (
-    <div style={{ paddingBottom: 40 }}>
-      <div style={{ marginBottom: 30 }}>
-        <Title level={2} style={{ marginBottom: 0 }}>Dashboard</Title>
-        <Text type="secondary">Visão geral do desempenho da loja</Text>
+    <div className="space-y-6 pb-12">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Dashboard Geral</h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Visão consolidada do desempenho da loja e do marketplace</p>
+        </div>
+        <button
+          onClick={fetchStats}
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all active:scale-95"
+        >
+          <RefreshCw size={14} /> Atualizar
+        </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      {/* 2x2 on Mobile, 4 columns on Desktop */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         {/* Receita */}
-        <div className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-xl transition-all duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <EuroOutlined style={{ fontSize: 100, color: '#3b82f6' }} />
-          </div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-blue-50 rounded-2xl text-blue-600">
-                <EuroOutlined style={{ fontSize: 24 }} />
-              </div>
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Receita Total</span>
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Receita Total</span>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+              <TrendingUp size={18} />
             </div>
-            <h3 className="text-3xl font-extrabold text-slate-800 m-0 tracking-tight">
-              {typeof stats.totalRevenue === 'number' ? Math.round(stats.totalRevenue).toLocaleString('de-DE') : stats.totalRevenue} FCFA
-            </h3>
-            {stats.monthlyRevenue && stats.monthlyRevenue.length >= 2 && (() => {
-              const currentMonth = stats.monthlyRevenue[stats.monthlyRevenue.length - 1];
-              const previousMonth = stats.monthlyRevenue[stats.monthlyRevenue.length - 2];
-              const growth = previousMonth.revenue > 0
-                ? (((currentMonth.revenue - previousMonth.revenue) / previousMonth.revenue) * 100).toFixed(1)
-                : 0;
-              const isPositive = growth > 0;
-
-              return (
-                <p className={`text-sm font-medium mt-2 flex items-center gap-1 ${isPositive ? 'text-green-500' : 'text-red-500'}`}>
-                  <RocketOutlined /> {isPositive ? '+' : ''}{growth}% este mês
-                </p>
-              );
-            })()}
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+          <div>
+            <div className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+              {typeof stats.totalRevenue === 'number' ? Math.round(stats.totalRevenue).toLocaleString('de-DE') : stats.totalRevenue}
+              <span className="text-xs font-bold text-purple-600 ml-1">FCFA</span>
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+              Faturação total
+            </p>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-600 to-indigo-600" />
         </div>
 
         {/* Pedidos */}
-        <div className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-xl transition-all duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <ShoppingOutlined style={{ fontSize: 100, color: '#10b981' }} />
-          </div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-emerald-50 rounded-2xl text-emerald-600">
-                <ShoppingOutlined style={{ fontSize: 24 }} />
-              </div>
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Pedidos</span>
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Pedidos</span>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <ShoppingBag size={18} />
             </div>
-            <h3 className="text-3xl font-extrabold text-slate-800 m-0 tracking-tight">
-              {stats.totalOrders}
-            </h3>
-            <p className="text-sm text-gray-400 mt-2 font-medium">Novos pedidos</p>
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+          <div>
+            <div className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+              {stats.totalOrders}
+            </div>
+            <p className="text-[11px] text-emerald-600 font-bold mt-1">
+              Total de encomendas
+            </p>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500" />
         </div>
 
         {/* Produtos */}
-        <div className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-xl transition-all duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <SkinOutlined style={{ fontSize: 100, color: '#f59e0b' }} />
-          </div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-amber-50 rounded-2xl text-amber-600">
-                <SkinOutlined style={{ fontSize: 24 }} />
-              </div>
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Produtos</span>
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Produtos</span>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <Shirt size={18} />
             </div>
-            <h3 className="text-3xl font-extrabold text-slate-800 m-0 tracking-tight">
-              {stats.totalProducts}
-            </h3>
-            <p className="text-sm text-gray-400 mt-2 font-medium">No catálogo</p>
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+          <div>
+            <div className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+              {stats.totalProducts}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1">
+              Artigos no catálogo
+            </p>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500" />
         </div>
 
         {/* Clientes */}
-        <div className="group relative overflow-hidden rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 hover:shadow-xl transition-all duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <UsergroupAddOutlined style={{ fontSize: 100, color: '#8b5cf6' }} />
-          </div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-violet-50 rounded-2xl text-violet-600">
-                <UsergroupAddOutlined style={{ fontSize: 24 }} />
-              </div>
-              <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Clientes</span>
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-sm flex flex-col justify-between relative overflow-hidden group">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Clientes</span>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <Users size={18} />
             </div>
-            <h3 className="text-3xl font-extrabold text-slate-800 m-0 tracking-tight">
-              {stats.totalUsers}
-            </h3>
-            <p className="text-sm text-gray-400 mt-2 font-medium">Registrados</p>
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 to-purple-500 scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-500" />
+          <div>
+            <div className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+              {stats.totalUsers}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1">
+              Contas registadas
+            </p>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 to-purple-500" />
         </div>
       </div>
 
-      <Row gutter={[24, 24]}>
-        <Col xs={24} lg={16}>
-          <Card
-            title={<Title level={4} style={{ margin: 0 }}>Desempenho de Vendas (30 Dias)</Title>}
-            bordered={false}
-            style={{ borderRadius: 12, boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}
-          >
-            <div style={{ height: 350, marginTop: 20 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={stats.revenueLast30Days || []}>
-                  <defs>
-                    <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                  <XAxis dataKey="date" tick={{ fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={(value) => `${Math.round(value).toLocaleString('de-DE')}`} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                    formatter={(value) => [`${Math.round(value).toLocaleString('de-DE')} FCFA`, 'Receita']}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#3b82f6"
-                    strokeWidth={3}
-                    fillOpacity={1}
-                    fill="url(#colorValue)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Revenue Area Chart */}
+        <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-black text-slate-900 text-sm sm:text-base">Desempenho de Vendas (30 Dias)</h3>
+              <p className="text-xs text-slate-400">Evolução diária da faturação</p>
             </div>
-          </Card>
-        </Col>
+          </div>
+          <div className="h-64 sm:h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={stats.revenueLast30Days || []}>
+                <defs>
+                  <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#7c3aed" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#7c3aed" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${Math.round(v / 1000)}k`} />
+                <Tooltip
+                  contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 15px rgba(0,0,0,0.08)', fontSize: 12 }}
+                  formatter={(val) => [`${Math.round(val).toLocaleString('de-DE')} FCFA`, 'Receita']}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#7c3aed"
+                  strokeWidth={2.5}
+                  fillOpacity={1}
+                  fill="url(#purpleGrad)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
 
-        <Col xs={24} lg={8}>
-          <Card
-            title={<Title level={4} style={{ margin: 0 }}>Volume de Pedidos</Title>}
-            bordered={false}
-            style={{ borderRadius: 12, boxShadow: "0 2px 8px rgba(0,0,0,0.05)", height: '100%' }}
-          >
-            <div style={{ height: 350, marginTop: 20 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={stats.ordersLast30Days || []}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
-                  <XAxis dataKey="date" tick={{ fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#9ca3af' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: 8, border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="value"
-                    stroke="#10b981"
-                    strokeWidth={3}
-                    dot={{ r: 4, fill: "#10b981", strokeWidth: 2, stroke: "#fff" }}
-                    activeDot={{ r: 6 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+        {/* Orders Line Chart */}
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-black text-slate-900 text-sm sm:text-base">Volume de Pedidos</h3>
+              <p className="text-xs text-slate-400">Total diário de transações</p>
             </div>
-          </Card>
-        </Col>
-      </Row>
+          </div>
+          <div className="h-64 sm:h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={stats.ordersLast30Days || []}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{ borderRadius: 12, border: 'none', boxShadow: '0 4px 15px rgba(0,0,0,0.08)', fontSize: 12 }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#10b981"
+                  strokeWidth={2.5}
+                  dot={{ r: 3, fill: "#10b981" }}
+                  activeDot={{ r: 5 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
 
-      {/* MONTHLY SALES HISTORY */}
-      <Row gutter={[24, 24]} style={{ marginTop: 24 }}>
-        <Col xs={24}>
-          <Card
-            title={<Title level={4} style={{ margin: 0 }}>📊 Histórico de Vendas Mensais</Title>}
-            bordered={false}
-            style={{ borderRadius: 12, boxShadow: "0 2px 8px rgba(0,0,0,0.05)" }}
-          >
-            {stats.monthlyRevenue && stats.monthlyRevenue.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b-2 border-gray-200">
-                      <th className="text-left py-3 px-4 text-gray-600 font-semibold">Mês</th>
-                      <th className="text-right py-3 px-4 text-gray-600 font-semibold">Pedidos</th>
-                      <th className="text-right py-3 px-4 text-gray-600 font-semibold">Faturamento</th>
-                      <th className="text-right py-3 px-4 text-gray-600 font-semibold">Média/Pedido</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stats.monthlyRevenue.map((month, index) => {
-                      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-                      const monthLabel = `${monthNames[month._id.month - 1]} ${month._id.year}`;
-                      const avgPerOrder = month.orders > 0 ? (month.revenue / month.orders).toFixed(2) : 0;
+      {/* Monthly Sales Table */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm">
+        <h3 className="font-black text-slate-900 text-sm sm:text-base mb-4 flex items-center gap-2">
+          <Calendar size={18} className="text-purple-600" /> Histórico de Vendas Mensais
+        </h3>
 
-                      return (
-                        <tr key={index} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                          <td className="py-3 px-4 font-medium text-gray-900">{monthLabel}</td>
-                          <td className="text-right py-3 px-4 text-gray-700">{month.orders}</td>
-                          <td className="text-right py-3 px-4 font-bold text-blue-600">{Math.round(month.revenue).toLocaleString('de-DE')} FCFA</td>
-                          <td className="text-right py-3 px-4 text-gray-600">{Math.round(month.revenue / month.orders).toLocaleString('de-DE')} FCFA</td>
-                        </tr>
-                      );
-                    })}
-                    <tr className="bg-blue-50 font-bold">
-                      <td className="py-4 px-4 text-gray-900">TOTAL GERAL</td>
-                      <td className="text-right py-4 px-4 text-gray-900">
-                        {stats.monthlyRevenue.reduce((sum, m) => sum + m.orders, 0)}
-                      </td>
-                      <td className="text-right py-4 px-4 text-blue-700 text-lg">
-                        {Math.round(stats.totalRevenue).toLocaleString('de-DE')} FCFA
-                      </td>
-                      <td className="text-right py-4 px-4 text-gray-700">
-                        {Math.round(stats.totalRevenue / stats.monthlyRevenue.reduce((sum, m) => sum + m.orders, 0)).toLocaleString('de-DE')} FCFA
-                      </td>
+        {stats.monthlyRevenue && stats.monthlyRevenue.length > 0 ? (
+          <div className="overflow-x-auto no-scrollbar -mx-5 sm:mx-0">
+            <table className="w-full text-xs sm:text-sm text-left">
+              <thead>
+                <tr className="border-b border-slate-100 text-slate-400 uppercase tracking-wider text-[11px]">
+                  <th className="py-3 px-4 font-bold">Mês</th>
+                  <th className="py-3 px-4 text-right font-bold">Pedidos</th>
+                  <th className="py-3 px-4 text-right font-bold">Faturação</th>
+                  <th className="py-3 px-4 text-right font-bold">Média / Pedido</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {stats.monthlyRevenue.map((month, index) => {
+                  const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                  const monthLabel = `${monthNames[month._id.month - 1]} ${month._id.year}`;
+                  const avg = month.orders > 0 ? month.revenue / month.orders : 0;
+
+                  return (
+                    <tr key={index} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="py-3 px-4 font-bold text-slate-800">{monthLabel}</td>
+                      <td className="py-3 px-4 text-right text-slate-600 font-medium">{month.orders}</td>
+                      <td className="py-3 px-4 text-right font-black text-purple-600">{Math.round(month.revenue).toLocaleString('de-DE')} FCFA</td>
+                      <td className="py-3 px-4 text-right text-slate-500">{Math.round(avg).toLocaleString('de-DE')} FCFA</td>
                     </tr>
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="text-center py-8 text-gray-400">
-                <p>Nenhum dado de vendas disponível ainda.</p>
-              </div>
-            )}
-          </Card>
-        </Col>
-      </Row>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="text-center py-8 text-slate-400 text-xs">
+            Nenhum histórico mensal disponível.
+          </div>
+        )}
+      </div>
     </div>
   );
 };

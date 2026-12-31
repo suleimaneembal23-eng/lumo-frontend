@@ -1,111 +1,73 @@
 import React, { useContext } from "react";
-import { Typography, Card, Divider, Steps, Alert } from "antd";
-import { RefreshCw, CheckCircle, XCircle, Store, Scale } from "lucide-react";
+import { RotateCcw, Clock, CheckCircle, ShieldAlert, HeartHandshake } from "lucide-react";
 import { SettingsContext } from "../context/SettingsContext";
-
-const { Title, Paragraph, Text } = Typography;
 
 const ReturnsPolicy = () => {
     const { settings } = useContext(SettingsContext);
-    const contactEmail = settings?.contactEmail || "lumobissau@gmail.com";
+    const siteName = settings?.siteName || "LumoBissau";
+    const returnDays = settings?.returnPolicyDays || 30;
 
     return (
-        <div style={{ padding: "40px 24px", maxWidth: 1200, margin: "0 auto" }}>
-            <Card
-                bordered={false}
-                style={{
-                    borderRadius: 16,
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
-                }}
-            >
-                <div style={{ textAlign: "center", marginBottom: 30 }}>
-                    <RefreshCw size={64} color={settings?.primaryColor || "#1890ff"} style={{ marginBottom: 16 }} />
-                    <Title level={1} style={{ marginBottom: 8 }}>
-                        Trocas e Devoluções no Marketplace
-                    </Title>
-                    <Text type="secondary" style={{ fontSize: 16 }}>
-                        Os seus direitos protegidos num ecossistema global de lojas!
-                    </Text>
+        <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+            <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-sm space-y-8">
+                {/* Header */}
+                <div className="text-center border-b border-slate-100 pb-8">
+                    <div className="w-16 h-16 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-4">
+                        <RotateCcw size={32} />
+                    </div>
+                    <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">Política de Devoluções</h1>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-2">
+                        Garantia de satisfação de {returnDays} dias para trocas e devoluções
+                    </p>
                 </div>
 
-                <Alert 
-                    message="A Lumo garante a sua segurança"
-                    description="Trabalhamos com vendedores independentes que elaboram as políticas de devolução adequadas (desde que cumpram as diretivas locais). Se uma loja parceira falhar os deveres básicos de consumidor, nós intercedemos a seu favor."
-                    type="info"
-                    showIcon
-                    style={{ marginBottom: 32 }}
-                />
+                <div className="space-y-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <Clock size={18} className="text-purple-600 flex-shrink-0" />
+                            1. Prazo para Devolução ou Troca de Tamanho
+                        </h2>
+                        <p>
+                            Pode solicitar a troca ou devolução de qualquer artigo no prazo de <strong>{returnDays} dias corridos</strong> a partir da data de receção da encomenda.
+                        </p>
+                    </section>
 
-                <div className="grid md:grid-cols-3 gap-8 mb-12">
-                    <div className="text-center p-6 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col items-center">
-                        <Scale className="mb-4 text-gray-800" size={40} />
-                        <h3 className="font-bold text-gray-700 m-0">Direito Legal de 14 Dias</h3>
-                        <p className="text-sm text-gray-500 mt-2">Mínimo exigido a vendedores profissionais</p>
-                    </div>
-                    <div className="text-center p-6 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col items-center">
-                        <Store className="mb-4 text-green-500" size={40} />
-                        <h3 className="font-bold text-gray-700 m-0">Variação de Políticas</h3>
-                        <p className="text-sm text-gray-500 mt-2">Leia sempre as regras específicas na página de cada loja antes da compra</p>
-                    </div>
-                    <div className="text-center p-6 bg-gray-50 rounded-2xl border border-gray-100 flex flex-col items-center">
-                        <CheckCircle className="mb-4 text-blue-500" size={40} />
-                        <h3 className="font-bold text-gray-700 m-0">Mediação de Conflitos</h3>
-                        <p className="text-sm text-gray-500 mt-2">Resolvemos impasses para proteger a sua experiência connosco</p>
-                    </div>
-                </div>
-
-                <Title level={3} className="mt-8">Como solicitar uma devolução?</Title>
-                <div className="my-8">
-                    <Steps
-                        current={-1}
-                        items={[
-                            {
-                                title: 'Contacto Prévio',
-                                description: `Inicie o processo na sua aba de pedidos ou através do nosso apoio via ${contactEmail}.`,
-                            },
-                            {
-                                title: 'Instruções',
-                                description: 'O vendedor emite as instruções e informa a morada para o retorno do produto específico.',
-                            },
-                            {
-                                title: 'Envio Físico',
-                                description: 'Utilize a transportadora e guarde sempre o seguimento (rastreio).',
-                            },
-                            {
-                                title: 'Reembolso do Valor',
-                                description: 'Após a inspeção presencial do vendedor ao artigo devolvido, emitimos o reembolso!',
-                            },
-                        ]}
-                    />
-                </div>
-
-                <Divider />
-
-                <div className="grid md:grid-cols-2 gap-12">
-                    <div>
-                        <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                            <CheckCircle size={20} className="text-green-500" /> Condições Gerais Aceites
-                        </h3>
-                        <ul className="list-disc pl-5 space-y-2 text-gray-600">
-                            <li>Produtos comprovadamente danificados de fábrica.</li>
-                            <li>Tamanho diferente daquele selecionado na ordem de compra (Erro da loja).</li>
-                            <li>Arrependimento dentro dos prazos da janela legal local.</li>
-                            <li>Roupas intocadas e com as etiquetas postas devidamente no original.</li>
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <CheckCircle size={18} className="text-purple-600 flex-shrink-0" />
+                            2. Condições dos Artigos
+                        </h2>
+                        <p>
+                            Para ser elegível para devolução, a camisa ou artigo deve estar:
+                        </p>
+                        <ul className="list-disc pl-5 space-y-1 text-slate-700">
+                            <li>Sem sinais de uso, lavagem ou odores;</li>
+                            <li>Com as etiquetas originais afixadas e na embalagem original;</li>
+                            <li>Acompanhado do comprovativo de compra ou número da encomenda.</li>
                         </ul>
-                    </div>
-                    <div>
-                        <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                            <XCircle size={20} className="text-red-500" /> Normalmente Recusadas
-                        </h3>
-                        <ul className="list-disc pl-5 space-y-2 text-gray-600">
-                            <li>Artigos encomendados como Personalizados (Nome ou Números nas costas).</li>
-                            <li>Roupa lavada, com marcas de sujidade ou usada em atividade.</li>
-                            <li>Tentativas de reenvio após extinto o prazo das políticas estipuladas.</li>
-                            <li>Danos causados no interior da embalagem por facas durante a abertura do unboxing.</li>
-                        </ul>
-                    </div>
+                    </section>
+
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <ShieldAlert size={18} className="text-purple-600 flex-shrink-0" />
+                            3. Produtos Personalizados
+                        </h2>
+                        <p>
+                            Camisas com personalização exclusiva (nome e número impressos a pedido) apenas podem ser devolvidas ou trocadas em caso de defeito de fabrico ou erro de impressão atribuível ao vendedor.
+                        </p>
+                    </section>
+
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <HeartHandshake size={18} className="text-purple-600 flex-shrink-0" />
+                            4. Como Solicitar
+                        </h2>
+                        <p>
+                            Basta aceder a <strong>Meus Pedidos</strong> ou contactar a nossa equipa através do WhatsApp oficial indicando o número do pedido. Ajudaremos com todo o processo de troca ou reembolso do valor pago.
+                        </p>
+                    </section>
                 </div>
-            </Card>
+            </div>
         </div>
     );
 };

@@ -1,6 +1,6 @@
 import React, { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 
 import { AuthContext } from "../context/Authcontext";
 import { SettingsContext } from "../context/SettingsContext";
@@ -62,7 +62,6 @@ const Login = () => {
 
     } catch (err) {
       console.error(err);
-      // Check if account is blocked
       if (err.message && (err.message.includes('bloqueada') || err.message.includes('blocked') || err.message.includes('suspensa'))) {
         setError('ACCOUNT_BLOCKED');
       } else {
@@ -74,92 +73,83 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
-        <div className="bg-blue-600 px-8 py-6 text-center">
-          <h2 className="text-3xl font-extrabold text-white">Bem-vindo</h2>
-          <p className="text-blue-100 mt-2">Faça login para continuar</p>
+    <div className="min-h-[75vh] flex items-center justify-center px-4 py-8">
+      <div className="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
+        
+        {/* Header do Cartão */}
+        <div className="bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-950 px-8 py-8 text-center text-white relative">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-500 mx-auto flex items-center justify-center font-black text-xl mb-3 shadow-md">
+            L
+          </div>
+          <h2 className="text-2xl font-black">Bem-vindo à LumoBissau</h2>
+          <p className="text-purple-200 text-xs sm:text-sm mt-1">Inicie sessão para continuar</p>
         </div>
 
-        <div className="p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="p-6 sm:p-8">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {error === 'ACCOUNT_BLOCKED' ? (
-              <div className="bg-red-600 text-white p-6 rounded-xl border-4 border-red-700 shadow-2xl">
-                <div className="flex items-start gap-4">
-                  <div className="bg-white rounded-full p-3">
-                    <AlertCircle className="text-red-600" size={32} />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-extrabold mb-2">�xa� CONTA BLOQUEADA</h3>
-                    <p className="text-red-100 mb-4 leading-relaxed">
-                      Sua conta foi suspensa ou bloqueada. Você não pode fazer login no momento.
+              <div className="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-2xl">
+                <div className="flex items-start gap-3">
+                  <ShieldAlert className="text-rose-600 shrink-0 mt-0.5" size={24} />
+                  <div>
+                    <h3 className="text-sm font-bold">Conta Bloqueada</h3>
+                    <p className="text-xs text-rose-700 mt-1 leading-relaxed">
+                      Sua conta foi suspensa temporariamente. Por favor contacte o suporte LumoBissau para desbloqueio.
                     </p>
-                    <div className="bg-red-700 p-4 rounded-lg">
-                      <p className="font-bold mb-2">�x~ Entre em contato com o suporte:</p>
-                      <div className="space-y-1 text-sm">
-                        {settings?.contactEmail && (
-                          <p>�S0️ Email: <a href={`mailto:${settings.contactEmail} `} className="underline font-semibold">{settings.contactEmail}</a></p>
-                        )}
-                        {settings?.contactPhone && (
-                          <p>�x� Telefone: <a href={`tel:${settings.contactPhone} `} className="underline font-semibold">{settings.contactPhone}</a></p>
-                        )}
-                        {!settings?.contactEmail && !settings?.contactPhone && (
-                          <p className="text-red-100">Por favor, entre em contato através da página de Contato.</p>
-                        )}
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
             ) : error && (
-              <div className="bg-red-50 border-l-4 border-red-500 p-4 flex items-center gap-3">
-                <AlertCircle className="text-red-500" size={20} />
-                <p className="text-red-700 text-sm font-medium">{error}</p>
+              <div className="bg-rose-50 border border-rose-200 p-3.5 rounded-xl flex items-center gap-2.5 text-rose-700 text-xs font-semibold">
+                <AlertCircle size={16} className="shrink-0 text-rose-500" />
+                <span>{error}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Email ou Usuário</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                E-mail ou Utilizador
+              </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="text-gray-400" size={20} />
-                </div>
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 <input
                   type="text"
                   name="login"
                   value={formData.login}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 outline-none transition-all"
                   placeholder="exemplo@email.com"
+                  autoComplete="email"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Senha</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                Palavra-passe
+              </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="text-gray-400" size={20} />
-                </div>
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-                  placeholder="⬢⬢⬢⬢⬢⬢⬢⬢"
+                  className="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600 outline-none transition-all"
+                  placeholder="••••••••"
+                  autoComplete="current-password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 transition"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
-              <div className="flex justify-end mt-2">
-                <Link to="/forgot-password" class="text-sm font-medium text-blue-600 hover:text-blue-800">
-                  Esqueceu a senha?
+              <div className="flex justify-end mt-1.5">
+                <Link to="/forgot-password" className="text-xs font-semibold text-purple-600 hover:text-purple-700">
+                  Esqueceu a palavra-passe?
                 </Link>
               </div>
             </div>
@@ -167,16 +157,22 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg hover:shadow-xl flex items-center justify-center gap-2 disabled:opacity-70"
+              className="w-full py-3.5 bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-purple-200 flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
-              {loading ? <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div> : <><LogIn size={20} /> Entrar</>}
+              {loading ? (
+                <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+              ) : (
+                <>
+                  <LogIn size={18} /> Iniciar Sessão
+                </>
+              )}
             </button>
           </form>
 
-          <div className="mt-8 text-center text-sm text-gray-600">
+          <div className="mt-6 text-center text-xs text-slate-500 font-medium">
             Não tem uma conta?{' '}
-            <Link to="/register" className="font-bold text-blue-600 hover:text-blue-800">
-              Registre-se grátis
+            <Link to="/register" className="font-bold text-purple-600 hover:text-purple-700 ml-1">
+              Criar conta grátis
             </Link>
           </div>
         </div>

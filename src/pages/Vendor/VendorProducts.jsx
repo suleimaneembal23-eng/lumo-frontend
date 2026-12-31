@@ -15,7 +15,7 @@ const VendorProducts = () => {
     const [loading, setLoading] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
     
-    // �x� Estados do Modal de Assinatura
+    // Estados do Modal de Assinatura
     const [isSubModalVisible, setIsSubModalVisible] = useState(false);
     const [selectedPlan, setSelectedPlan] = useState('monthly');
 
@@ -26,7 +26,7 @@ const VendorProducts = () => {
     const [form] = Form.useForm();
     const [catalogs, setCatalogs] = useState([]);
 
-    // �x} Lógica de Assinatura
+    // Lógica de Assinatura
     const isPremium = user?.vendorInfo?.subscription?.isActive; // True se for pagante
 
     const fetchProducts = async () => {
@@ -139,7 +139,7 @@ const VendorProducts = () => {
     };
 
     const handleDelete = async (id) => {
-        console.log("�x️ [Frontend] Clicou para apagar. ID:", id);
+        console.log("[Frontend] Clicou para apagar. ID:", id);
 
         Modal.confirm({
             title: 'Tem certeza que deseja apagar?',
@@ -148,7 +148,7 @@ const VendorProducts = () => {
             okType: 'danger',
             cancelText: 'Cancelar',
             onOk: async () => {
-                console.log("�x️ [Frontend] Confirmou apagar. Enviando request...");
+                console.log("[Frontend] Confirmou apagar. Enviando request...");
                 try {
                     const res = await fetch(`/api/products/${id}`, {
                         method: "DELETE",
@@ -156,16 +156,16 @@ const VendorProducts = () => {
                     });
 
                     if (res.ok) {
-                        console.log("�S& [Frontend] Produto removido com sucesso.");
+                        console.log("[Frontend] Produto removido com sucesso.");
                         message.success("Produto removido.");
                         fetchProducts();
                     } else {
                         const err = await res.json();
-                        console.error("�R [Frontend] Erro ao remover:", err);
+                        console.error("[Frontend] Erro ao remover:", err);
                         message.error(err.message || "Erro ao remover.");
                     }
                 } catch (error) {
-                    console.error("�R [Frontend] Erro de rede:", error);
+                    console.error("[Frontend] Erro de rede:", error);
                     message.error("Erro de conexão.");
                 }
             }
@@ -221,7 +221,7 @@ const VendorProducts = () => {
                             </div>
                         )}
                         <div className="text-xs text-green-600 font-semibold mt-1">
-                            �x� Receita: {revenue.toLocaleString('fr-FR')} FCFA
+                            💰 Receita: {revenue.toLocaleString('fr-FR')} FCFA
                         </div>
                     </div>
                 );
@@ -263,14 +263,14 @@ const VendorProducts = () => {
                         {stock ? (
                             <>
                                 <Tag color={isLowStock ? "warning" : "success"} className="mb-1">
-                                    {isLowStock ? '�a�️ Stock Baixo' : 'Em Stock'}
+                                    {isLowStock ? '⚠️ Stock Baixo' : 'Em Stock'}
                                 </Tag>
                                 <div className={`text-sm font-semibold ${isLowStock ? 'text-red-600' : 'text-gray-700'}`}>
                                     {stockQty} un.
                                 </div>
                                 {isLowStock && (
                                     <div className="text-xs text-red-500 font-bold mt-1">
-                                        �x� Repor!
+                                        🔔 Repor!
                                     </div>
                                 )}
                             </>
@@ -318,7 +318,7 @@ const VendorProducts = () => {
         }
     ];
 
-    // �x� Ao assinar com sucesso, atualizar estado local para esconder banner na hora
+    // Ao assinar com sucesso, atualizar estado local para esconder banner na hora
     const handleSubscriptionSuccess = (newSubscriptionData) => {
         setIsSubModalVisible(false);
         const updatedUser = {
@@ -345,7 +345,7 @@ const VendorProducts = () => {
                         <div className="flex gap-4 mt-4">
                             <div className="bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm border border-white/20">
                                 <span className="block text-xs text-indigo-200 uppercase">Vagas Restantes</span>
-                                <span className="text-xl font-bold">�x� {Math.max(0, 5 - products.length)}/5</span>
+                                <span className="text-xl font-bold">📦 {Math.max(0, 5 - products.length)}/5</span>
                             </div>
                         </div>
                     </div>
@@ -388,7 +388,54 @@ const VendorProducts = () => {
                 )}
             </div>
 
-            <Card bordered={false} className="shadow-sm rounded-2xl overflow-hidden">
+            {/* Mobile Cards for Vendors */}
+            <div className="block md:hidden space-y-3 mb-6">
+                {products.map(p => (
+                    <div 
+                        key={p._id}
+                        className="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center gap-3.5"
+                    >
+                        <div className="w-16 h-16 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden flex-shrink-0">
+                            <img src={p.image || "/placeholder.png"} alt={p.name} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-slate-900 text-xs sm:text-sm truncate">{p.name}</h4>
+                            <div className="flex items-center gap-2 mt-0.5">
+                                <span className="font-black text-indigo-600 text-xs sm:text-sm">
+                                    {p.price ? Number(p.price).toLocaleString('de-DE') : 0} FCFA
+                                </span>
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${p.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                                    {p.inStock ? 'Em Stock' : 'Pausado'}
+                                </span>
+                            </div>
+                            <span className="text-[10px] text-slate-400 block mt-0.5">
+                                Stock: {p.stockQuantity || 0} un
+                            </span>
+                        </div>
+                        {isPremium && (
+                            <div className="flex flex-col gap-1.5 flex-shrink-0">
+                                <button
+                                    onClick={() => handleEdit(p)}
+                                    className="p-2 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 rounded-xl transition-all"
+                                >
+                                    <EditOutlined />
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        if (window.confirm("Eliminar este produto?")) handleDelete(p._id);
+                                    }}
+                                    className="p-2 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-400 rounded-xl transition-all"
+                                >
+                                    <DeleteOutlined />
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                ))}
+            </div>
+
+            {/* Desktop / Tablet Table */}
+            <Card bordered={false} className="hidden md:block shadow-sm rounded-2xl overflow-hidden">
                 <Table
                     columns={columns}
                     dataSource={products}
@@ -494,7 +541,7 @@ const VendorProducts = () => {
                                             </Form.Item>
                                         </Col>
                                         <Col span={12}>
-                                            <Form.Item label="Alerta de Estoque Baixo" name="lowStockThreshold" tooltip="O sistema enviará um email e mostrará etiqueta de '�altimas Unidades' quando o estoque chegar a este número.">
+                                            <Form.Item label="Alerta de Estoque Baixo" name="lowStockThreshold" tooltip="O sistema enviará um email e mostrará etiqueta de 'Últimas Unidades' quando o estoque chegar a este número.">
                                                 <InputNumber min={0} style={{ width: '100%' }} className="rounded-xl" placeholder="Ex: 5" size="large" />
                                             </Form.Item>
                                         </Col>
@@ -605,7 +652,7 @@ const VendorProducts = () => {
                 </Form>
             </Modal>
 
-            {/* �x� Modal de Pagamento Stripe para Assinatura */}
+            {/* Modal de Pagamento Stripe para Assinatura */}
             <VendorSubscriptionModal
                 isVisible={isSubModalVisible}
                 onClose={() => setIsSubModalVisible(false)}

@@ -1,89 +1,80 @@
 import React, { useContext } from "react";
-import { Typography, Card, Divider, Row, Col } from "antd";
-import { BookOutlined, CheckCircleOutlined, InfoCircleOutlined } from "@ant-design/icons";
+import { BookOpen, CheckCircle, AlertTriangle, ShieldCheck, HelpCircle } from "lucide-react";
 import { SettingsContext } from "../context/SettingsContext";
-
-const { Title, Paragraph, Text } = Typography;
 
 const Terms = () => {
     const { settings } = useContext(SettingsContext);
-    const siteName = settings?.siteName || "Lumo";
+    const siteName = settings?.siteName || "LumoBissau";
 
     return (
-        <div style={{ padding: "40px 24px", maxWidth: 1200, margin: "0 auto" }}>
-            <Card
-                bordered={false}
-                style={{
-                    borderRadius: 16,
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
-                }}
-            >
-                <div style={{ textAlign: "center", marginBottom: 40 }}>
-                    <BookOutlined style={{ fontSize: 64, color: settings?.primaryColor || "#1890ff", marginBottom: 16 }} />
-                    <Title level={1} style={{ marginBottom: 8 }}>
-                        Termos e Condições
-                    </Title>
-                    <Text type="secondary" style={{ fontSize: 16 }}>
+        <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+            <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-sm space-y-8">
+                {/* Header */}
+                <div className="text-center border-b border-slate-100 pb-8">
+                    <div className="w-16 h-16 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-4">
+                        <BookOpen size={32} />
+                    </div>
+                    <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">Termos e Condições</h1>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-2">
                         Última atualização: {new Date().toLocaleDateString("pt-PT")}
-                    </Text>
+                    </p>
                 </div>
 
-                <Divider />
+                {/* Content Sections */}
+                <div className="space-y-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <CheckCircle size={18} className="text-purple-600 flex-shrink-0" />
+                            1. Introdução e Aceitação
+                        </h2>
+                        <p>
+                            Bem-vindo à {siteName}. Ao aceder e utilizar o nosso website e plataforma de compras online, concorda em cumprir e ficar vinculado aos seguintes Termos e Condições de Uso. Caso não concorde com qualquer uma das cláusulas, pedimos que cesse a utilização do serviço.
+                        </p>
+                    </section>
 
-                <Row gutter={[24, 24]}>
-                    <Col span={24}>
-                        <Title level={3}>
-                            <InfoCircleOutlined style={{ marginRight: 8, color: settings?.primaryColor || "#1890ff" }} />
-                            1. Introdução
-                        </Title>
-                        <Paragraph>
-                            Bem-vindo à {siteName}. Ao aceder e utilizar o nosso website, concorda em cumprir e ficar vinculado aos seguintes Termos e Condições de Uso. Se não concordar com qualquer parte destes termos, não deverá utilizar o nosso website.
-                        </Paragraph>
-                    </Col>
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <CheckCircle size={18} className="text-purple-600 flex-shrink-0" />
+                            2. Condições Gerais e Encomendas
+                        </h2>
+                        <p>
+                            A {siteName} atua como marketplace e loja online garantindo a intermediação segura entre clientes e lojas verificadas. Todas as compras estão sujeitas à confirmação de stock e à validação do respetivo pagamento (Orange Money, transferência bancária ou outros meios disponibilizados).
+                        </p>
+                    </section>
 
-                    <Col span={24}>
-                        <Title level={3}>
-                            <CheckCircleOutlined style={{ marginRight: 8, color: settings?.primaryColor || "#1890ff" }} />
-                            2. Condições Gerais
-                        </Title>
-                        <Paragraph>
-                            A {siteName} reserva-se o direito de recusar o serviço a qualquer pessoa, por qualquer motivo e a qualquer momento. Você entende que o seu conteúdo (excluindo informações de cartão de crédito) pode ser transferido sem criptografia e envolver transmissões em várias redes.
-                        </Paragraph>
-                    </Col>
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <CheckCircle size={18} className="text-purple-600 flex-shrink-0" />
+                            3. Preços e Pagamentos
+                        </h2>
+                        <p>
+                            Os preços apresentados são indicados na moeda oficial (FCFA / XOF) e incluem as taxas aplicáveis. Reservamo-nos o direito de corrigir eventuais lapsos de digitação ou ajustar preços sem aviso prévio antes da validação do pedido.
+                        </p>
+                    </section>
 
-                    <Col span={24}>
-                        <Title level={3}>3. Produtos e Preços</Title>
-                        <Paragraph>
-                            Todos os produtos apresentados estão sujeitos à disponibilidade de stock. Reservamo-nos o direito de descontinuar produtos a qualquer momento ou alterar os preços sem aviso prévio. Fazemos os possíveis para exibir com a maior precisão possível as cores e imagens dos nossos produtos.
-                        </Paragraph>
-                    </Col>
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <ShieldCheck size={18} className="text-purple-600 flex-shrink-0" />
+                            4. Propriedade Intelectual e Contas
+                        </h2>
+                        <p>
+                            Todo o conteúdo visual, logotipo, marcas registadas e software da plataforma pertencem à {siteName}. O utilizador é responsável por manter a confidencialidade da sua conta e palavra-passe.
+                        </p>
+                    </section>
 
-                    <Col span={24}>
-                        <Title level={3}>4. Informações de Faturação e Conta</Title>
-                        <Paragraph>
-                            Reservamo-nos o direito de recusar qualquer pedido que faça connosco. Podemos, a nosso critério, limitar ou cancelar quantidades compradas por pessoa, por domicílio ou por pedido. O cliente concorda em fornecer informações de compra e de conta atuais, completas e precisas para todas as compras.
-                        </Paragraph>
-                    </Col>
-
-                    <Col span={24}>
-                        <Title level={3}>5. Pagamentos e Fraudes</Title>
-                        <Paragraph>
-                            A {siteName} aceita os métodos de pagamento indicados na finalização da compra, que incluem serviços Mobile Money e Transferência. Tentativas de fraude com comprovativos falsos resultarão no banimento permanente da conta e comunicação às autoridades locais.
-                        </Paragraph>
-                    </Col>
-                </Row>
-
-                <Divider />
-
-                <div style={{ textAlign: "center", marginTop: 40 }}>
-                    <Text type="secondary">
-                        © {new Date().getFullYear()} {siteName}. Todos os direitos reservados.
-                    </Text>
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <HelpCircle size={18} className="text-purple-600 flex-shrink-0" />
+                            5. Apoio e Resolução de Conflitos
+                        </h2>
+                        <p>
+                            Para qualquer esclarecimento sobre os presentes termos, por favor entre em contacto com a nossa equipa de apoio através do email {settings?.contactEmail || "suporte@lumobissau.com"} ou WhatsApp oficial.
+                        </p>
+                    </section>
                 </div>
-            </Card>
+            </div>
         </div>
     );
 };
 
 export default Terms;
-

@@ -2,115 +2,50 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body {
-  overflow-x: hidden;
-  width: 100%;
-}
-
-/* =========================================
-   REVOLUÇÃO MOBILE: Tabelas -> Cards
-   Isto converte as tabelas Ant Design em 
-   Cartões Verticais apenas no telemóvel
-========================================= */
-@media (max-width: 768px) {
-  /* Esconder cabeçalho da tabela */
-  .ant-table-wrapper .ant-table-thead {
-    display: none !important;
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
   }
   
-  /* Transformar as linhas em cartões */
-  .ant-table-wrapper .ant-table-tbody > tr {
-    display: flex !important;
-    flex-direction: column !important;
-    margin-bottom: 16px;
-    border: 1px solid #e5e7eb !important;
-    border-radius: 16px !important;
-    padding: 16px !important;
-    background: #fff !important;
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
-  /* Transformar as células em linhas dentro do cartão */
-  .ant-table-wrapper .ant-table-tbody > tr > td {
-    display: block !important;
-    width: 100% !important;
-    text-align: center !important;
-    border: none !important;
-    padding: 10px 0 !important;
-    word-break: break-word !important;
-    overflow-wrap: anywhere !important;
-    white-space: normal !important;
-  }
-  
-  /* Linha separadora entre células (exceto a última) */
-  .ant-table-wrapper .ant-table-tbody > tr > td:not(:last-child) {
-    border-bottom: 1px dashed #f3f4f6 !important;
-  }
-  
-  /* Garantir que imagens/botões ficam centrados se necessário */
-  .ant-table-wrapper .ant-table-tbody > tr > td > div {
-    justify-content: center;
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    width: 100%;
+    min-height: 100vh;
   }
 }
 
-@layer components {
-  /* .btn-primary {
-    @apply py-2 px-4 bg-blue-500 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-opacity-75;
-  } */
-}
-
-/* =========================================
-   ANIMAÇÕES DO CARRINHO FLUTUANTE
-========================================= */
-@keyframes cartPop {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-  100% { transform: scale(1); }
-}
-
-@keyframes badgeBounce {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.4) translateY(-2px); }
-  100% { transform: scale(1); }
-}
-
-.animate-cartPop {
-  animation: cartPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-}
-
-.animate-badgeBounce {
-  animation: badgeBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
+/* Utilitários para mobile */
+@layer utilities {
+  /* Esconder barra de scroll mantendo funcional */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  /* Suporte a entalhes / Safe Areas em iPhones */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
 
-.animate-slideDown {
-  animation: slideDown 0.5s ease-out forwards;
+/* Animações suaves */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-.scrollbar-thin::-webkit-scrollbar {
-  width: 6px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 10px;
-}
-
-.scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
 }

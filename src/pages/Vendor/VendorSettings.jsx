@@ -1,27 +1,44 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { Form, Input, Button, Card, InputNumber, Switch, message, Upload, Alert } from 'antd';
-import { UploadOutlined, ShopOutlined, TruckOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { 
+    Store, Truck, MapPin, Save, Upload, Phone, FileText, 
+    CheckCircle, AlertCircle, Image as ImageIcon, Check 
+} from 'lucide-react';
 import { AuthContext } from '../../context/Authcontext';
 
 const VendorSettings = () => {
     const { user, setUser } = useContext(AuthContext);
-    const [form] = Form.useForm();
     const [loading, setLoading] = useState(false);
     const [logoUrl, setLogoUrl] = useState('');
     const [bannerUrl, setBannerUrl] = useState('');
     const [allowsDelivery, setAllowsDelivery] = useState(true);
     const [allowsPickup, setAllowsPickup] = useState(false);
+    const [successMsg, setSuccessMsg] = useState(null);
+    const [errorMsg, setErrorMsg] = useState(null);
+
+    const [formData, setFormData] = useState({
+        storeName: '',
+        description: '',
+        phone: '',
+        shippingFlatRate: 0,
+        freeShippingThreshold: 0,
+        deliveryTime: '2 a 5 dias úteis',
+        returnPolicy: '14 dias para devolução',
+        pickupLine1: '',
+        pickupCity: '',
+        pickupPostalCode: '',
+        pickupCountry: 'Guiné-Bissau'
+    });
 
     useEffect(() => {
         if (user && user.vendorInfo) {
-            form.setFieldsValue({
+            setFormData({
                 storeName:             user.vendorInfo.storeName || '',
                 description:           user.vendorInfo.description || '',
+                phone:                 user.phone || '',
                 shippingFlatRate:      user.vendorInfo.shippingSettings?.flatRate || 0,
                 freeShippingThreshold: user.vendorInfo.shippingSettings?.freeShippingThreshold || 0,
-                deliveryTime:          user.vendorInfo.shippingSettings?.deliveryTime || '5 a 10 dias úteis',
+                deliveryTime:          user.vendorInfo.shippingSettings?.deliveryTime || '2 a 5 dias úteis',
                 returnPolicy:          user.vendorInfo.shippingSettings?.returnPolicy || '14 dias para devolução',
-                phone:                 user.phone || '',
                 pickupLine1:           user.vendorInfo.pickupAddress?.line1 || '',
                 pickupCity:            user.vendorInfo.pickupAddress?.city || '',
                 pickupPostalCode:      user.vendorInfo.pickupAddress?.postalCode || '',
@@ -32,55 +49,65 @@ const VendorSettings = () => {
             setAllowsDelivery(user.vendorInfo.allowsDelivery !== false);
             setAllowsPickup(!!user.vendorInfo.allowsPickup);
         }
-    }, [user, form]);
+    }, [user]);
 
-    const handleUpload = async (file, type) => {
-        const formData = new FormData();
-        formData.append('image', file);
+    const handleUpload = async (e, type) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const uploadData = new FormData();
+        uploadData.append('image', file);
+
         try {
-            const res = await fetch('/api/upload', { method: 'POST', body: formData });
+            const res = await fetch('/api/upload', { method: 'POST', body: uploadData });
             const data = await res.json();
             if (res.ok) {
                 if (type === 'logo') setLogoUrl(data.imageUrl);
                 else setBannerUrl(data.imageUrl);
-                message.success('Imagem atualizada! Clique em Salvar para persistir.');
+                setSuccessMsg('Imagem carregada! Clique em Salvar para persistir.');
+            } else {
+                setErrorMsg('Falha ao enviar imagem.');
             }
         } catch {
-            message.error('Erro no upload.');
+            setErrorMsg('Erro de conexão no upload.');
         }
-        return false;
     };
 
-    const handleSave = async (values) => {
+    const handleSave = async (e) => {
+        e.preventDefault();
         if (!allowsDelivery && !allowsPickup) {
-            message.error('A loja deve ter pelo menos um método de entrega ativo!');
+            setErrorMsg('A loja deve ter pelo menos um método de entrega ativo (Envio ao Domicílio ou Levantamento)!');
             return;
         }
+
         setLoading(true);
+        setSuccessMsg(null);
+        setErrorMsg(null);
+
         try {
             const payload = {
                 vendorInfo: {
-                    storeName:      values.storeName,
-                    description:    values.description,
+                    storeName:      formData.storeName,
+                    description:    formData.description,
                     logo:           logoUrl,
                     banner:         bannerUrl,
-                    slug:           user.vendorInfo.slug,
+                    slug:           user.vendorInfo?.slug,
                     allowsDelivery,
                     allowsPickup,
                     shippingSettings: {
-                        flatRate:              values.shippingFlatRate,
-                        freeShippingThreshold: values.freeShippingThreshold,
-                        deliveryTime:          values.deliveryTime,
-                        returnPolicy:          values.returnPolicy,
+                        flatRate:              Number(formData.shippingFlatRate),
+                        freeShippingThreshold: Number(formData.freeShippingThreshold),
+                        deliveryTime:          formData.deliveryTime,
+                        returnPolicy:          formData.returnPolicy,
                     },
                     pickupAddress: {
-                        line1:      values.pickupLine1,
-                        city:       values.pickupCity,
-                        postalCode: values.pickupPostalCode,
-                        country:    values.pickupCountry,
+                        line1:      formData.pickupLine1,
+                        city:       formData.pickupCity,
+                        postalCode: formData.pickupPostalCode,
+                        country:    formData.pickupCountry,
                     },
                 },
-                phone: values.phone,
+                phone: formData.phone,
             };
 
             const res = await fetch('/api/vendors/profile', {
@@ -95,176 +122,241 @@ const VendorSettings = () => {
             if (res.ok) {
                 const updatedUser = await res.json();
                 setUser({ ...user, ...updatedUser, token: user.token });
-                message.success('Configurações da loja atualizadas!');
+                setSuccessMsg('Configurações da loja salvas com sucesso!');
             } else {
-                message.error('Erro ao salvar configurações.');
+                const data = await res.json();
+                setErrorMsg(data.message || 'Erro ao salvar configurações.');
             }
-        } catch {
-            message.error('Erro de conexão.');
+        } catch (err) {
+            setErrorMsg('Falha na comunicação com o servidor.');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="max-w-4xl mx-auto">
-            <h1 className="text-2xl font-bold mb-6">Configurações da Loja</h1>
+        <div className="space-y-6 pb-12 max-w-4xl mx-auto">
+            {/* Header */}
+            <div>
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                    <Store className="text-indigo-600" size={28} />
+                    Configurações da Loja Parceira
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                    Personalize o nome da loja, logótipo, banner, taxas de entrega e morada de levantamento
+                </p>
+            </div>
 
-            <Form layout="vertical" form={form} onFinish={handleSave}>
-
-                {/* Perfil Público */}
-                <Card title={<><ShopOutlined /> Perfil Público</>} bordered={false} className="shadow-sm rounded-xl mb-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div>
-                            <Form.Item label="Nome da Loja" name="storeName" rules={[{ required: true }]}>
-                                <Input prefix={<ShopOutlined />} />
-                            </Form.Item>
-                            <Form.Item label="Descrição da Loja" name="description">
-                                <Input.TextArea rows={4} placeholder="Conte um pouco sobre sua loja..." />
-                            </Form.Item>
-                            <Form.Item label="Telefone de Contato" name="phone">
-                                <Input placeholder="+XXX XXXXXXXX" />
-                            </Form.Item>
-                        </div>
-                        <div className="flex flex-col gap-6">
-                            <Form.Item label="Logotipo">
-                                <div className="flex items-center gap-4">
-                                    <div className="w-20 h-20 rounded-full bg-gray-100 border flex items-center justify-center overflow-hidden">
-                                        {logoUrl
-                                            ? <img src={logoUrl} className="w-full h-full object-cover" alt="logo" />
-                                            : <ShopOutlined className="text-2xl text-gray-400" />
-                                        }
-                                    </div>
-                                    <Upload showUploadList={false} beforeUpload={(f) => handleUpload(f, 'logo')}>
-                                        <Button icon={<UploadOutlined />}>Alterar Logo</Button>
-                                    </Upload>
-                                </div>
-                            </Form.Item>
-                            <Form.Item label="Banner da Loja">
-                                <div className="w-full h-32 bg-gray-100 rounded-lg border overflow-hidden relative mb-2">
-                                    {bannerUrl && <img src={bannerUrl} className="w-full h-full object-cover" alt="banner" />}
-                                </div>
-                                <Upload showUploadList={false} beforeUpload={(f) => handleUpload(f, 'banner')}>
-                                    <Button icon={<UploadOutlined />}>Alterar Banner</Button>
-                                </Upload>
-                            </Form.Item>
-                        </div>
-                    </div>
-                </Card>
-
-                {/* �������� M�0TODOS DE ENTREGA �������� */}
-                <Card
-                    title={<><TruckOutlined /> Métodos de Entrega Disponíveis</>}
-                    bordered={false}
-                    className="shadow-sm rounded-xl mb-6 border-l-4 border-indigo-500"
-                >
-                    <p className="text-gray-500 mb-6">
-                        Ative os métodos que a sua loja suporta. No checkout, o cliente só verá as opções ativas.
-                    </p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                        {/* Envio para casa */}
-                        <div className={`p-5 rounded-xl border-2 transition-all ${allowsDelivery ? 'border-blue-400 bg-blue-50' : 'border-gray-200 bg-gray-50'}`}>
-                            <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                    <TruckOutlined className={`text-xl ${allowsDelivery ? 'text-blue-500' : 'text-gray-400'}`} />
-                                    <span className="font-bold text-gray-800">�xaa Envio para Casa</span>
-                                </div>
-                                <Switch
-                                    checked={allowsDelivery}
-                                    onChange={setAllowsDelivery}
-                                    checkedChildren="Ativo"
-                                    unCheckedChildren="Inativo"
-                                />
-                            </div>
-                            <p className="text-sm text-gray-500 m-0">O cliente recebe os produtos em casa. Configure o custo na secção abaixo.</p>
-                        </div>
-
-                        {/* Levantamento físico */}
-                        <div className={`p-5 rounded-xl border-2 transition-all ${allowsPickup ? 'border-green-400 bg-green-50' : 'border-gray-200 bg-gray-50'}`}>
-                            <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                    <EnvironmentOutlined className={`text-xl ${allowsPickup ? 'text-green-500' : 'text-gray-400'}`} />
-                                    <span className="font-bold text-gray-800">�x�� Levantamento na Loja</span>
-                                </div>
-                                <Switch
-                                    checked={allowsPickup}
-                                    onChange={setAllowsPickup}
-                                    checkedChildren="Ativo"
-                                    unCheckedChildren="Inativo"
-                                />
-                            </div>
-                            <p className="text-sm text-gray-500 m-0">O cliente desloca-se à sua loja física para levantar a encomenda (gratuito).</p>
-                        </div>
-                    </div>
-
-                    {!allowsDelivery && !allowsPickup && (
-                        <Alert type="error" message="�a�️ Deve ter pelo menos um método de entrega ativo!" showIcon className="mb-2" />
-                    )}
-                    {allowsPickup && !allowsDelivery && (
-                        <Alert type="info" message="��️ Apenas levantamento � preencha a morada da loja física abaixo." showIcon />
-                    )}
-                    {allowsDelivery && allowsPickup && (
-                        <Alert type="success" message="�S& Ambos os métodos estão ativos � o cliente escolhe no checkout." showIcon />
-                    )}
-                </Card>
-
-                {/* Custo de envio � só aparece se tiver envio ativo */}
-                {allowsDelivery && (
-                    <Card title={<><TruckOutlined /> Configurações de Envio</>} bordered={false} className="shadow-sm rounded-xl mb-6 border-l-4 border-blue-500">
-                        <p className="text-gray-500 mb-4">Se deixar 0, o envio será GRÁTIS para o cliente.</p>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Form.Item label="Taxa de Entrega Fixa (FCFA)" name="shippingFlatRate" help="Valor cobrado por pedido contendo os seus produtos.">
-                                <InputNumber min={0} step={500} style={{ width: '100%' }} addonAfter="FCFA"
-                                    formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                                    parser={v => v.replace(/\./g, '')} />
-                            </Form.Item>
-                            <Form.Item label="Envio Grátis acima de (FCFA)" name="freeShippingThreshold" help="0 = não aplicar limite de envio grátis.">
-                                <InputNumber min={0} step={500} style={{ width: '100%' }} addonAfter="FCFA"
-                                    formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                                    parser={v => v.replace(/\./g, '')} />
-                            </Form.Item>
-                            <Form.Item label="Prazo de Entrega" name="deliveryTime" help="Texto exibido na página do produto">
-                                <Input placeholder="Ex: 2 a 5 dias úteis" />
-                            </Form.Item>
-                            <Form.Item label="Política de Devoluções" name="returnPolicy">
-                                <Input placeholder="Ex: Até 14 dias após receção" />
-                            </Form.Item>
-                        </div>
-                    </Card>
-                )}
-
-                {/* Morada física � só aparece se tiver pickup ativo */}
-                {allowsPickup && (
-                    <Card title={<><EnvironmentOutlined /> Morada da Loja Física</>} bordered={false} className="shadow-sm rounded-xl mb-6 border-l-4 border-green-500">
-                        <p className="text-gray-500 mb-4">Endereço onde os clientes podem levantar as encomendas.</p>
-                        <Form.Item
-                            label="Morada Exata (Rua e Número)"
-                            name="pickupLine1"
-                            rules={[{ required: allowsPickup, message: 'Preencha a morada física da loja' }]}
-                        >
-                            <Input placeholder="Ex: Rua Direita, Nº 14" size="large" />
-                        </Form.Item>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <Form.Item label="Cidade" name="pickupCity">
-                                <Input size="large" />
-                            </Form.Item>
-                            <Form.Item label="Código Postal" name="pickupPostalCode">
-                                <Input size="large" />
-                            </Form.Item>
-                            <Form.Item label="País" name="pickupCountry">
-                                <Input size="large" />
-                            </Form.Item>
-                        </div>
-                    </Card>
-                )}
-
-                <div className="flex justify-end">
-                    <Button type="primary" htmlType="submit" size="large" loading={loading} className="bg-blue-600 px-8">
-                        Salvar Alterações
-                    </Button>
+            {successMsg && (
+                <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-medium text-emerald-800">
+                    <CheckCircle size={18} className="text-emerald-600" /> {successMsg}
                 </div>
-            </Form>
+            )}
+
+            {errorMsg && (
+                <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl flex items-center gap-2 text-xs sm:text-sm font-medium text-rose-800">
+                    <AlertCircle size={18} className="text-rose-600" /> {errorMsg}
+                </div>
+            )}
+
+            <form onSubmit={handleSave} className="space-y-6 text-xs sm:text-sm">
+                
+                {/* 1. Visual & Branding */}
+                <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-sm space-y-4">
+                    <h3 className="font-black text-slate-900 text-base mb-1 flex items-center gap-2">
+                        <ImageIcon className="text-indigo-600" size={18} /> Visual da Loja (Banner & Logótipo)
+                    </h3>
+
+                    {/* Banner Preview & Upload */}
+                    <div>
+                        <label className="block font-bold text-slate-700 mb-2">Banner Superior da Loja</label>
+                        <div
+                            className="h-32 sm:h-44 rounded-2xl bg-slate-100 bg-cover bg-center border border-slate-200 flex items-center justify-center relative overflow-hidden"
+                            style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : {}}
+                        >
+                            {!bannerUrl && <span className="text-slate-400 text-xs">Sem banner selecionado</span>}
+                            <label className="absolute bottom-3 right-3 px-3 py-1.5 bg-black/70 hover:bg-black text-white text-xs font-bold rounded-xl cursor-pointer flex items-center gap-1.5 backdrop-blur-sm transition-all">
+                                <Upload size={14} /> Trocar Banner
+                                <input type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e, 'banner')} />
+                            </label>
+                        </div>
+                    </div>
+
+                    {/* Logo Preview & Upload */}
+                    <div>
+                        <label className="block font-bold text-slate-700 mb-2">Logótipo / Foto de Perfil</label>
+                        <div className="flex items-center gap-4">
+                            <div className="w-20 h-20 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center flex-shrink-0">
+                                {logoUrl ? (
+                                    <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" />
+                                ) : (
+                                    <Store size={28} className="text-slate-400" />
+                                )}
+                            </div>
+                            <label className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer flex items-center gap-1.5 transition-all">
+                                <Upload size={14} /> Carregar Logo
+                                <input type="file" accept="image/*" className="hidden" onChange={(e) => handleUpload(e, 'logo')} />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                {/* 2. Informações Gerais */}
+                <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-sm space-y-4">
+                    <h3 className="font-black text-slate-900 text-base mb-1 flex items-center gap-2">
+                        <Store className="text-indigo-600" size={18} /> Dados da Loja
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block font-bold text-slate-700 mb-1">Nome da Loja</label>
+                            <input
+                                type="text"
+                                value={formData.storeName}
+                                onChange={(e) => setFormData({ ...formData, storeName: e.target.value })}
+                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500 font-bold"
+                                required
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block font-bold text-slate-700 mb-1">Telefone / WhatsApp Comercial</label>
+                            <input
+                                type="text"
+                                value={formData.phone}
+                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block font-bold text-slate-700 mb-1">Descrição / Apresentação</label>
+                        <textarea
+                            rows={3}
+                            placeholder="Descreva a sua loja para os clientes da LumoBissau..."
+                            value={formData.description}
+                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                        />
+                    </div>
+                </div>
+
+                {/* 3. Métodos de Entrega & Levantamento */}
+                <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-sm space-y-4">
+                    <h3 className="font-black text-slate-900 text-base mb-1 flex items-center gap-2">
+                        <Truck className="text-indigo-600" size={18} /> Modalidades de Envio
+                    </h3>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className={`p-4 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
+                            allowsDelivery ? 'bg-indigo-50/50 border-indigo-300' : 'bg-slate-50 border-slate-200'
+                        }`}>
+                            <div>
+                                <span className="font-bold block text-slate-800">Envio ao Domicílio</span>
+                                <span className="text-[11px] text-slate-500">Enviar artigos por estafeta/transportadora</span>
+                            </div>
+                            <input
+                                type="checkbox"
+                                checked={allowsDelivery}
+                                onChange={(e) => setAllowsDelivery(e.target.checked)}
+                                className="rounded text-indigo-600 focus:ring-indigo-500 w-5 h-5"
+                            />
+                        </label>
+
+                        <label className={`p-4 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
+                            allowsPickup ? 'bg-indigo-50/50 border-indigo-300' : 'bg-slate-50 border-slate-200'
+                        }`}>
+                            <div>
+                                <span className="font-bold block text-slate-800">Levantamento no Local</span>
+                                <span className="text-[11px] text-slate-500">Permitir retirada gratuita no seu espaço</span>
+                            </div>
+                            <input
+                                type="checkbox"
+                                checked={allowsPickup}
+                                onChange={(e) => setAllowsPickup(e.target.checked)}
+                                className="rounded text-indigo-600 focus:ring-indigo-500 w-5 h-5"
+                            />
+                        </label>
+                    </div>
+
+                    {/* Taxas de entrega */}
+                    {allowsDelivery && (
+                        <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block font-bold text-slate-700 mb-1">Taxa Fixa de Envio (FCFA)</label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    value={formData.shippingFlatRate}
+                                    onChange={(e) => setFormData({ ...formData, shippingFlatRate: e.target.value })}
+                                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500 font-mono"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block font-bold text-slate-700 mb-1">Prazo de Entrega Estimado</label>
+                                <input
+                                    type="text"
+                                    value={formData.deliveryTime}
+                                    onChange={(e) => setFormData({ ...formData, deliveryTime: e.target.value })}
+                                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Morada de levantamento */}
+                    {allowsPickup && (
+                        <div className="pt-2 border-t border-slate-100 space-y-3">
+                            <h4 className="font-bold text-slate-700 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                                <MapPin size={14} className="text-indigo-600" /> Endereço de Levantamento
+                            </h4>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block font-medium text-slate-600 mb-1">Rua / Bairro</label>
+                                    <input
+                                        type="text"
+                                        placeholder="Ex: Av. Combatentes da Liberdade"
+                                        value={formData.pickupLine1}
+                                        onChange={(e) => setFormData({ ...formData, pickupLine1: e.target.value })}
+                                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                                        required={allowsPickup}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-medium text-slate-600 mb-1">Cidade</label>
+                                    <input
+                                        type="text"
+                                        placeholder="Ex: Bissau"
+                                        value={formData.pickupCity}
+                                        onChange={(e) => setFormData({ ...formData, pickupCity: e.target.value })}
+                                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-indigo-500"
+                                        required={allowsPickup}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+
+                {/* Submit button */}
+                <div className="flex justify-end pt-2">
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold rounded-2xl shadow-lg shadow-indigo-600/25 active:scale-95 transition-all flex items-center justify-center gap-2"
+                    >
+                        {loading ? (
+                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                        ) : (
+                            <>
+                                <Save size={18} /> Guardar Configurações
+                            </>
+                        )}
+                    </button>
+                </div>
+            </form>
         </div>
     );
 };

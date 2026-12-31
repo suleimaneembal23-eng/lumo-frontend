@@ -242,7 +242,38 @@ const VendorPromotions = () => {
                 </Button>
             </div>
 
-            <Card bordered={false} className="shadow-sm rounded-2xl overflow-hidden border border-gray-100 p-1 -mx-2 sm:mx-0">
+            {/* Mobile Cards View */}
+            <div className="block md:hidden space-y-3 mb-6">
+                {promotions.map(promo => (
+                    <div key={promo._id} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
+                        <div className="flex items-center justify-between">
+                            <span className="font-mono text-xs font-black px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-md">
+                                {promo.code}
+                            </span>
+                            <span className="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full text-xs">
+                                -{promo.discount}% OFF
+                            </span>
+                        </div>
+                        <h4 className="font-bold text-slate-800 text-sm">{promo.title}</h4>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-50 text-xs">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${promo.active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                                {promo.active ? 'Ativa' : 'Inativa'}
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <button onClick={() => handleOpenModal(promo)} className="p-1 text-indigo-600 hover:bg-indigo-50 rounded">
+                                    <EditOutlined />
+                                </button>
+                                <button onClick={() => handleDelete(promo._id)} className="p-1 text-red-500 hover:bg-red-50 rounded">
+                                    <DeleteOutlined />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <Card bordered={false} className="hidden md:block shadow-sm rounded-2xl overflow-hidden border border-gray-100 p-1 -mx-2 sm:mx-0">
                 <Table
                     scroll={{ x: 800 }}
                     columns={columns}
@@ -250,7 +281,6 @@ const VendorPromotions = () => {
                     rowKey="_id"
                     loading={loading}
                     pagination={{ pageSize: 10 }}
-                    
                 />
             </Card>
 
@@ -294,7 +324,7 @@ const VendorPromotions = () => {
                     <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6 flex items-center justify-between">
                         <div>
                             <div className="font-bold flex items-center gap-2"><ThunderboltOutlined className="text-yellow-500" /> Destaque de Home Page (Oferta do Dia)</div>
-                            <div className="text-xs text-gray-500 mt-1 max-w-sm">Ativa o banner automático e risca os preços visivelmente na página inicial sob "Oferta do Dia" para os seus produtos elegíveis. S� UMA PODE ESTAR ATIVA.</div>
+                            <div className="text-xs text-gray-500 mt-1 max-w-sm">Ativa o banner automático e risca os preços visivelmente na página inicial sob "Oferta do Dia" para os seus produtos elegíveis. SÓ UMA PODE ESTAR ATIVA.</div>
                         </div>
                         <Form.Item name="isDailyDeal" valuePropName="checked" className="m-0">
                             <Switch />

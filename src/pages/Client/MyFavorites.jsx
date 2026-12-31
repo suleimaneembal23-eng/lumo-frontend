@@ -1,36 +1,17 @@
-
 import React, { useEffect, useState, useContext } from "react";
-import { Card, Row, Col, Spin, Typography, Button, message, Empty, Tooltip } from "antd";
-import { HeartTwoTone, EyeOutlined, DeleteOutlined, ShoppingOutlined } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Heart, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { AuthContext } from "../../context/Authcontext";
-import { SettingsContext } from "../../context/SettingsContext"; // Contém a moeda e a cor primária
-import { usePromotions } from "../../hooks/usePromotions"; // Import hook
-
-const { Title, Text } = Typography;
+import { CartContext } from "../../context/CartContext";
+import { useCurrency } from "../../context/CurrencyContext";
+import ProductCard from "../../components/ProductCard";
 
 const MyFavorites = () => {
   const { user } = useContext(AuthContext);
-  // Capturando 'currency' e 'locale' do settings para formatação dinâmica
-  const { settings } = useContext(SettingsContext);
-  const { calculateDiscountedPrice } = usePromotions(); // Hook usage
-  const navigate = useNavigate();
+  const { addToCart } = useContext(CartContext);
+  const { formatPrice } = useCurrency();
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // Define moeda e locale, com fallback profissional
-  const currentCurrency = settings?.currency || "EUR";
-  const currentLocale = settings?.locale || "pt-PT";
-  const primaryColor = settings?.primaryColor || "#1890ff";
-
-  // Função para formatação de preço dinâmica e profissional
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat(currentLocale, {
-      style: 'currency',
-      currency: currentCurrency,
-      minimumFractionDigits: 2,
-    }).format(price);
-  };
 
   const fetchFavorites = async () => {
     if (!user) {
@@ -42,24 +23,21 @@ const MyFavorites = () => {
       const res = await fetch(`/api/favorites`, {
         headers: { Authorization: `Bearer ${user.token}` },
       });
-      if (res.ok) setFavorites(await res.json());
-      else {
-        const err = await res.json();
-        message.error(err.message || "Erro ao carregar favoritos");
+      if (res.ok) {
+        const data = await res.json();
+        setFavorites(Array.isArray(data) ? data : []);
       }
     } catch (err) {
-      console.error(err);
-      message.error("Erro ao carregar favoritos");
+      console.error("Erro ao carregar favoritos:", err);
     } finally {
       setLoading(false);
     }
   };
 
   const handleRemoveFavorite = async (productId) => {
-    if (!user) return message.warning("Faça login para remover favoritos");
-
-    // Otimismo de UI: remove localmente antes de receber a resposta do servidor
-    const originalFavorites = favorites;
+    if (!user) return;
+    // Otimismo de UI
+    const original = favorites;
     setFavorites(prev => prev.filter(p => p._id !== productId));
 
     try {
@@ -67,221 +45,89 @@ const MyFavorites = () => {
         method: "DELETE",
         headers: { Authorization: `Bearer ${user.token}` },
       });
-      if (res.ok) {
-        message.success("Produto removido dos favoritos");
-        window.localStorage.setItem("updateFavorites", Date.now()); // Para outros componentes
+      if (!res.ok) {
+        setFavorites(original);
       } else {
-        // Reverte a lista se houver erro
-        setFavorites(originalFavorites);
-        const err = await res.json();
-        message.error(err.message || "Erro ao remover favorito");
+        window.localStorage.setItem("updateFavorites", Date.now());
       }
     } catch (err) {
       console.error(err);
-      setFavorites(originalFavorites); // Reverte a lista
-      message.error("Erro de conexão ao remover favorito");
+      setFavorites(original);
     }
   };
-
 
   useEffect(() => {
     fetchFavorites();
   }, [user]);
 
-  // Atualiza quando favoritar/desfavoritar via Storage
-  useEffect(() => {
-    const handleStorageChange = (e) => {
-      if (e.key === "updateFavorites") fetchFavorites();
-    };
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
-  }, []);
-
-  if (loading)
-    return (
-      <div style={{ height: "70vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
-        <Spin size="large" tip="Carregando seus produtos favoritos..." />
-      </div>
-    );
-
-  if (!user)
-    return <p style={{ textAlign: "center", padding: "40px" }}>Faça login para ver seus favoritos</p>;
-
   return (
-    <div
-      style={{
-        padding: "32px 24px",
-        minHeight: "100vh",
-        background: settings?.background || "#f0f2f5",
-      }}
-    >
-      <Title
-        level={2}
-        style={{
-          marginBottom: 40,
-          color: primaryColor,
-          textAlign: "center"
-        }}
-      >
-        <HeartTwoTone twoToneColor={primaryColor} style={{ marginRight: 10 }} />
-        Meus Favoritos
-      </Title>
-
-      {/* Tratamento elegante para lista vazia */}
-      {favorites.length === 0 && (
-        <Empty
-          image={<ShoppingOutlined style={{ fontSize: 60, color: primaryColor }} />}
-          description={
-            <>
-              <Text strong style={{ fontSize: 18, color: '#595959' }}>
-                Sua lista de desejos está vazia!
-              </Text>
-              <Text style={{ display: 'block', marginTop: 8 }}>
-                Explore nossos produtos e adicione aqueles que você mais gosta.
-              </Text>
-            </>
-          }
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+            <Heart className="text-rose-500 fill-rose-500" size={28} />
+            Meus Favoritos
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            {favorites.length} {favorites.length === 1 ? 'produto guardado' : 'produtos guardados'} na sua lista de desejos
+          </p>
+        </div>
+        <Link
+          to="/products"
+          className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 bg-purple-50 text-purple-700 text-xs font-bold rounded-xl hover:bg-purple-100 transition-colors"
         >
-          <Button
-            type="primary"
-            size="large"
-            onClick={() => navigate("/")}
-            style={{ fontWeight: 'bold' }}
+          Ver Todos os Produtos <ArrowRight size={14} />
+        </Link>
+      </div>
+
+      {/* Content */}
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-3">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-600"></div>
+          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">A carregar favoritos...</span>
+        </div>
+      ) : favorites.length === 0 ? (
+        <div className="bg-white rounded-3xl p-8 sm:p-12 text-center border border-slate-100 shadow-sm max-w-lg mx-auto">
+          <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-4">
+            <Heart size={32} />
+          </div>
+          <h3 className="text-lg font-black text-slate-900 mb-1">A sua lista de favoritos está vazia</h3>
+          <p className="text-xs sm:text-sm text-slate-500 mb-6">
+            Guarde aqui as suas camisas preferidas para comprá-las mais tarde.
+          </p>
+          <Link
+            to="/products"
+            className="inline-flex items-center justify-center w-full sm:w-auto px-6 py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-sm rounded-2xl shadow-lg shadow-purple-600/25 active:scale-95 transition-all"
           >
-            Começar a Comprar
-          </Button>
-        </Empty>
-      )}
-
-      <Row gutter={[24, 24]}>
-// ... imports
-        import {usePromotions} from "../../hooks/usePromotions"; // Import hook
-
-        // ... inside component
-        const {calculateDiscountedPrice} = usePromotions(); // Hook usage
-
-        // ... inside render loop
-        {favorites.map((rawProduct) => {
-          const product = calculateDiscountedPrice(rawProduct); // Calculate discount
-          const hasDiscount = product.finalPrice < product.originalPrice;
-
-          return (
-            <Col key={product._id} xs={24} sm={12} md={8} lg={6}>
-              <Card
-                hoverable
-                // Estilo mais premium: borda suave, sombra elevada no hover
-                style={{
-                  borderRadius: 12,
-                  overflow: "hidden",
-                  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.08)",
-                  border: "1px solid #e8e8e8",
-                  transition: "all 0.3s ease",
-                  height: "100%",
+            Explorar Produtos
+          </Link>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
+          {favorites.map((product) => (
+            <div key={product._id} className="relative group">
+              <ProductCard
+                product={product}
+                formatPrice={formatPrice}
+                onAddToCart={addToCart}
+              />
+              {/* Quick Remove Button */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  handleRemoveFavorite(product._id);
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.boxShadow = "0 8px 16px rgba(0, 0, 0, 0.15)")}
-                onMouseLeave={(e) => (e.currentTarget.style.boxShadow = "0 2px 8px rgba(0, 0, 0, 0.08)")}
-                bodyStyle={{
-                  padding: 16,
-                  flexGrow: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "space-between"
-                }}
-                cover={
-                  <div style={{ position: 'relative' }}>
-                    <img
-                      alt={product.name}
-                      src={product.image}
-                      style={{
-                        height: 220,
-                        objectFit: "cover",
-                        width: "100%",
-                        borderRadius: "12px 12px 0 0"
-                      }}
-                    />
-                    {/* Badge de Desconto */}
-                    {hasDiscount && (
-                      <div className="absolute top-2 left-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-md z-10">
-                        -{product.discountPercent}% OFF
-                      </div>
-                    )}
-
-                    {/* Botão de remoção discreto, mas acessível, com Tooltip */}
-                    <Tooltip title="Remover dos favoritos">
-                      <Button
-                        type="primary"
-                        danger
-                        icon={<DeleteOutlined />}
-                        shape="circle"
-                        size="small" // Ícone menor e mais discreto
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRemoveFavorite(product._id);
-                        }}
-                        style={{
-                          position: 'absolute',
-                          top: 12,
-                          right: 12,
-                          zIndex: 10,
-                          backgroundColor: primaryColor, // Usando a cor primária para destaque
-                          border: 'none',
-                          opacity: 0.8, // Mais sutil
-                        }}
-                      />
-                    </Tooltip>
-                  </div>
-                }
+                title="Remover dos favoritos"
+                className="absolute top-2 left-2 z-20 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm text-rose-500 border border-slate-100 shadow-sm flex items-center justify-center hover:bg-rose-50 hover:scale-105 active:scale-95 transition-all"
               >
-                <div style={{ marginBottom: 16, minHeight: 60 }}>
-                  <Title level={4} ellipsis={{ rows: 2 }} style={{ marginBottom: 4, fontSize: '1.2em', color: '#262626' }}>
-                    {product.name}
-                  </Title>
-                  <Text type="secondary" style={{ display: 'block', fontSize: '0.9em' }}>
-                    {product.category || "Sem Categoria"}
-                  </Text>
-                </div>
-
-                <div style={{ marginTop: 'auto' }}>
-                  <div className="flex flex-col mb-3">
-                    {hasDiscount ? (
-                      <>
-                        <Text delete style={{ color: "#999", fontSize: "0.9rem", marginBottom: -4 }}>
-                          {formatPrice(product.originalPrice)}
-                        </Text>
-                        <Text style={{ fontSize: 22, color: "#e63946", fontWeight: 800 }}>
-                          {formatPrice(product.finalPrice)}
-                        </Text>
-                      </>
-                    ) : (
-                      <Text
-                        style={{
-                          fontSize: 22, // Preço em destaque
-                          color: primaryColor,
-                          fontWeight: 800,
-                          display: 'block',
-                        }}
-                      >
-                        {formatPrice(product.price)}
-                      </Text>
-                    )}
-                  </div>
-
-                  <Button
-                    type="primary"
-                    icon={<EyeOutlined />}
-                    block
-                    size="large" // Botão maior para CTA
-                    style={{ borderRadius: 8, fontWeight: "bold" }}
-                    onClick={() => navigate(`/product/${product._id}`)}
-                  >
-                    Ver Detalhes
-                  </Button>
-                </div>
-              </Card>
-            </Col>
-          );
-        })}
-      </Row>
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

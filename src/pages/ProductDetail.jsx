@@ -376,7 +376,7 @@ const ProductDetail = () => {
                     </button>
                     <span className="w-12 text-center font-bold text-lg">{quantity}</span>
                     <button
-                      onClick={() => setQuantity(Math.min(10, quantity + 1))}
+                      onClick={() => setQuantity(Math.min(99, quantity + 1))}
                       className="w-10 h-10 flex items-center justify-center bg-white rounded-lg shadow-sm text-gray-600 hover:text-black"
                     >
                       <Plus size={16} />
@@ -596,6 +596,42 @@ const ProductDetail = () => {
           <RelatedProducts productId={id} />
         </div>
       </div>
+      {/* STICKY BOTTOM ACTION BAR NO TELEMÓVEL */}
+      <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-100 p-2.5 sm:hidden z-30 shadow-lg flex items-center justify-between gap-2.5">
+        {/* Stepper no Mobile */}
+        <div className="flex items-center bg-slate-100 rounded-xl p-0.5 shrink-0">
+          <button
+            onClick={() => setQuantity(Math.max(1, quantity - 1))}
+            disabled={quantity <= 1 || !product.inStock}
+            className="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-2xs text-slate-700 active:scale-95 disabled:opacity-40"
+          >
+            <Minus size={14} />
+          </button>
+          <span className="w-8 text-center font-black text-xs text-slate-800">{quantity}</span>
+          <button
+            onClick={() => setQuantity(Math.min(99, quantity + 1))}
+            disabled={!product.inStock}
+            className="w-8 h-8 flex items-center justify-center bg-white rounded-lg shadow-2xs text-slate-700 active:scale-95 disabled:opacity-40"
+          >
+            <Plus size={14} />
+          </button>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <span className="text-[10px] text-slate-400 font-semibold block leading-tight">Total</span>
+          <span className="text-xs font-black text-purple-700 truncate block leading-tight">
+            {formatPrice(finalPrice * quantity)}
+          </span>
+        </div>
+
+        <button
+          onClick={handleAddToCart}
+          disabled={!product.inStock}
+          className="py-2.5 px-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl shadow-md active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0"
+        >
+          <ShoppingCart size={15} /> {product.inStock ? 'Adicionar' : 'Esgotado'}
+        </button>
+      </div>
     </div>
   );
 };
@@ -618,7 +654,7 @@ const RelatedProducts = ({ productId }) => {
   if (!products || !Array.isArray(products) || products.length === 0) return null;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
       {products.map(p => (
         <ProductCard
           key={p._id}

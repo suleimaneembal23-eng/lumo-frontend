@@ -1,109 +1,67 @@
 import React, { useContext } from "react";
-import { Typography, Card, Divider, Row, Col, Timeline, Alert } from "antd";
-import { Truck, Clock, MapPin, Package, Store } from "lucide-react";
+import { Truck, Clock, MapPin, PackageCheck, AlertCircle } from "lucide-react";
 import { SettingsContext } from "../context/SettingsContext";
-import { useCurrency } from "../context/CurrencyContext";
-
-const { Title, Paragraph, Text } = Typography;
 
 const ShippingPolicy = () => {
     const { settings } = useContext(SettingsContext);
-    const { formatPrice } = useCurrency();
-    const siteName = settings?.siteName || "Lumo";
+    const siteName = settings?.siteName || "LumoBissau";
 
     return (
-        <div style={{ padding: "40px 24px", maxWidth: 1200, margin: "0 auto" }}>
-            <Card
-                bordered={false}
-                style={{
-                    borderRadius: 16,
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
-                }}
-            >
-                <div style={{ textAlign: "center", marginBottom: 40 }}>
-                    <Truck size={64} color={settings?.primaryColor || "#1890ff"} style={{ marginBottom: 16 }} />
-                    <Title level={1} style={{ marginBottom: 8 }}>
-                        Envios e Entregas Multi-Loja
-                    </Title>
-                    <Text type="secondary" style={{ fontSize: 16 }}>
-                        O marketplace que conecta dezenas de vendedores verificados diretamente a si.
-                    </Text>
+        <div className="max-w-4xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
+            <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-100 shadow-sm space-y-8">
+                {/* Header */}
+                <div className="text-center border-b border-slate-100 pb-8">
+                    <div className="w-16 h-16 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-4">
+                        <Truck size={32} />
+                    </div>
+                    <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">Política de Envios</h1>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-2">
+                        Prazos, modalidades de entrega e levantamento no local
+                    </p>
                 </div>
 
-                <Divider />
+                <div className="space-y-6 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <Clock size={18} className="text-purple-600 flex-shrink-0" />
+                            1. Prazos de Processamento e Entrega
+                        </h2>
+                        <p>
+                            Como a {siteName} reúne várias lojas parceiras, <strong>o prazo de processamento e entrega varia consoante cada vendedor</strong> e a sua localização. O prazo estimado específico de cada loja é apresentado no Checkout e no rastreamento individual de cada pacote.
+                        </p>
+                    </section>
 
-                <Alert 
-                    message="Encomendas de Múltiplos Vendedores"
-                    description="Como somos um marketplace, se o seu carrinho tiver artigos de diferentes lojas (vendedores), estes serão preparados e despachados em encomendas separadas, chegando em prazos diferentes! Cada loja tem os seus próprios custos e parceiros de envio."
-                    type="info"
-                    showIcon
-                    style={{ marginBottom: 32 }}
-                />
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <MapPin size={18} className="text-purple-600 flex-shrink-0" />
+                            2. Zonas de Entrega e Levantamento em Loja
+                        </h2>
+                        <p>
+                            Entregamos em Bissau e nas principais regiões da Guiné-Bissau. Além disso, disponibilizamos a modalidade de <strong>Levantamento no Estabelecimento</strong> sem qualquer taxa de envio acrescida nas lojas dos vendedores parceiros.
+                        </p>
+                    </section>
 
-                <Row gutter={[48, 24]}>
-                    <Col xs={24} md={12}>
-                        <Title level={3}>Custos de Envio</Title>
-                        <Paragraph>
-                            Na {siteName}, os vendedores são responsáveis pelo empacotamento e expedição dos seus próprios produtos.
-                            Isto significa que os métodos de envio e os respectivos preços dependem inteiramente do vendedor que está a comercializar o artigo.
-                        </Paragraph>
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <PackageCheck size={18} className="text-purple-600 flex-shrink-0" />
+                            3. Rastreamento e Receção
+                        </h2>
+                        <p>
+                            Poderá acompanhar cada etapa do seu pedido na secção <strong>"Rastrear Pedido"</strong> utilizando o ID da sua encomenda. No momento da entrega, confirme que a embalagem se encontra intacta.
+                        </p>
+                    </section>
 
-                        <div className="bg-gray-50 p-6 rounded-xl border border-gray-100 mb-6">
-                            <div className="flex items-start gap-4 mb-4">
-                                <div className="p-2 rounded-lg bg-blue-100">
-                                    <Store className="text-blue-600" />
-                                </div>
-                                <div>
-                                    <h4 className="font-bold text-gray-900 m-0">Consulte cada Produto</h4>
-                                    <p className="text-gray-500 m-0">Na página do artigo encontrará estimativas de tempo e os seus custos de transportadora.</p>
-                                </div>
-                            </div>
-                            <Divider style={{ margin: "12px 0" }} />
-                            <div className="flex items-start gap-4">
-                                <div className="p-2 rounded-lg bg-yellow-100">
-                                    <Package className="text-yellow-600" />
-                                </div>
-                                <div>
-                                    <h4 className="font-bold text-gray-900 m-0">Cálculo Automático</h4>
-                                    <p className="text-gray-500 m-0">No Checkout, os portes serão agrupados (ou separados) por vendedor magicamente para si.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <Paragraph>
-                            * Os prazos de entrega começam a contar após a plataforma confirmar globalmente o pagamento e notificar os vendedores.
-                        </Paragraph>
-                    </Col>
-
-                    <Col xs={24} md={12}>
-                        <Title level={3}>Processo Padrão de Expedição</Title>
-                        <Timeline
-                            items={[
-                                {
-                                    color: 'green',
-                                    children: 'Pagamento Confirmado (Plataforma Lumo)',
-                                },
-                                {
-                                    color: 'blue',
-                                    children: 'Vendedor(es) notificados',
-                                },
-                                {
-                                    color: 'blue',
-                                    children: 'Processamento e Embalamento na(s) Loja(s)',
-                                },
-                                {
-                                    color: 'gray',
-                                    children: 'Entrega Logística (Em Trânsito Separadamente)',
-                                },
-                                {
-                                    color: 'green',
-                                    children: 'Entregue no seu destino!',
-                                },
-                            ]}
-                        />
-                    </Col>
-                </Row>
-            </Card>
+                    <section className="space-y-2">
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <AlertCircle size={18} className="text-purple-600 flex-shrink-0" />
+                            4. Dúvidas sobre Envios
+                        </h2>
+                        <p>
+                            Se necessitar de uma entrega urgente ou tiver indicações especiais para o estafeta, contacte-nos através do WhatsApp oficial da {siteName}.
+                        </p>
+                    </section>
+                </div>
+            </div>
         </div>
     );
 };

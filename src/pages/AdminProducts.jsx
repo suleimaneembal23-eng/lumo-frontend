@@ -463,19 +463,19 @@ const AdminProducts = () => {
     ];
 
     return (
-        <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 min-h-[80vh]">
+        <div className="bg-white p-3.5 sm:p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 min-h-[80vh]">
             {/* Header Moderno */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 m-0 tracking-tight">Gestão de Produtos</h1>
-                    <p className="text-gray-500 mt-2 text-base">Gerencie seu inventário, estoque e variações.</p>
+                    <h1 className="text-xl sm:text-3xl font-black text-slate-900 m-0 tracking-tight">Gestão de Produtos</h1>
+                    <p className="text-slate-400 mt-1 text-xs sm:text-sm">Gerencie seu inventário, estoque e variações.</p>
                 </div>
                 <Button
                     type="primary"
                     size="large"
                     icon={<PlusOutlined />}
                     shape="round"
-                    className="bg-black hover:bg-gray-800 border-none shadow-xl shadow-gray-200 h-12 px-8 font-semibold text-base"
+                    className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 border-none shadow-lg shadow-purple-600/25 h-11 px-6 font-bold text-xs sm:text-sm"
                     onClick={() => {
                         form.resetFields();
                         setEditingProduct(null);
@@ -489,18 +489,68 @@ const AdminProducts = () => {
             </div>
 
             {/* Barra de Ferramentas / Filtros */}
-            <div className="flex flex-col md:flex-row gap-4 mb-8 bg-gray-50 p-2 rounded-2xl border border-gray-100">
+            <div className="mb-6 bg-slate-50 p-2 rounded-2xl border border-slate-100">
                 <Input
-                    prefix={<SearchOutlined className="text-gray-400 text-lg mr-2" />}
+                    prefix={<SearchOutlined className="text-slate-400 text-base mr-2" />}
                     placeholder="Pesquisar por nome, categoria ou tag..."
                     onChange={handleSearch}
-                    className="w-full md:max-w-md border-none bg-transparent shadow-none text-base h-12 focus:shadow-none hover:bg-white rounded-xl transition-all pl-4"
+                    className="w-full border-none bg-transparent shadow-none text-xs sm:text-sm h-10 focus:shadow-none hover:bg-white rounded-xl transition-all pl-2"
                     allowClear
                 />
             </div>
 
-            {/* Tabela Estilizada */}
-            <div className="overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
+            {/* Mobile Cards (Phones & Small Tablets) */}
+            <div className="block md:hidden space-y-3 mb-6">
+                {filtered.map(p => (
+                    <div 
+                        key={p._id}
+                        className="bg-white rounded-2xl p-3 sm:p-4 border border-slate-100 shadow-sm flex items-center justify-between gap-3"
+                    >
+                        <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-16 h-16 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden flex-shrink-0">
+                                <img src={p.image || "/placeholder.png"} alt={p.name} className="w-full h-full object-cover" />
+                            </div>
+                            <div className="min-w-0">
+                                <h4 className="font-bold text-slate-900 text-xs sm:text-sm truncate">{p.name}</h4>
+                                <div className="text-sm font-black text-purple-600 mt-0.5">
+                                    {p.price ? Number(p.price).toLocaleString('de-DE') : 0} FCFA
+                                </div>
+                                <div className="flex items-center gap-2 mt-1">
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${p.inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                                        {p.inStock ? 'Em Stock' : 'Esgotado'}
+                                    </span>
+                                    <span className="text-[10px] text-slate-400 truncate">
+                                        {Array.isArray(p.category) ? p.category[0] : p.category || 'Geral'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1.5 flex-shrink-0">
+                            <button
+                                onClick={() => handleEdit(p)}
+                                title="Editar Produto"
+                                className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center hover:bg-purple-100 transition-all active:scale-95"
+                            >
+                                <EditOutlined />
+                            </button>
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (window.confirm("Eliminar este produto?")) handleDelete(p._id);
+                                }}
+                                title="Eliminar Produto"
+                                className="w-8 h-8 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center hover:bg-rose-100 transition-all active:scale-95"
+                            >
+                                <DeleteOutlined />
+                            </button>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Tabela Estilizada (Desktop / Tablets) */}
+            <div className="hidden md:block overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
                 <Table 
                     columns={columns}
                     dataSource={filtered}
